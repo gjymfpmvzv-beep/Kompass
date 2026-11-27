@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kompass – mein Weg</title>
+<meta name="theme-color" content="#1f5c58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kompass">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, calm, encouraging – a companion, never clinical
+   IDEA: a personal sunrise notebook – each day the sun rises as high as your mood
+   PICTURE: sunrise over layered hills on the home screen, sun height = last mood
+   COLOUR and TYPE: warm paper + deep evergreen-teal ink + apricot sun; Outfit + Nunito Sans
+   LAYOUT: one calm column (max 680px), sticky top bar with SOS, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#faf6f0,#0f1c1b);--card:light-dark(#ffffff,#172827);--ink:light-dark(#1b3332,#e8efea);--soft:light-dark(#5b6f6c,#a3b5b1);--line:light-dark(#e9e1d5,#29403e);--teal:light-dark(#1f5c58,#86cbc3);--tealbg:light-dark(#e2efeb,#1c3634);--sun:light-dark(#d9782a,#f2a65a);--sunbg:light-dark(#fdebd6,#3b2b1c);--sos:light-dark(#b3372f,#ff8f82);--sosink:light-dark(#ffffff,#2a0d0a);--sosbg:light-dark(#fbe4e1,#3a1e1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(28px,7vw,38px)}h2{font-size:23px}h3{font-size:18px}
+p{margin:0 0 .8em}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(4vw,14px);padding-top:max(10px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font:600 19px Outfit,sans-serif;display:flex;gap:8px;align-items:center;color:var(--teal)}
+.brand svg{width:26px;height:26px}
+.sosbtn{background:var(--sos);color:var(--sosink);border:0;border-radius:999px;padding:10px 20px;font:700 15px Outfit,sans-serif;min-height:44px;cursor:pointer}
+main{max-width:680px;margin:0 auto;padding:18px max(4vw,14px) 160px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px}
+.card.sun{background:var(--sunbg);border-color:transparent}
+.card.teal{background:var(--tealbg);border-color:transparent}
+.card.alert{background:var(--sosbg);border-color:transparent}
+.soft{color:var(--soft)}small{font-size:13px}
+.kick{font-size:14px;font-weight:700;color:var(--sun);margin:0 0 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--teal);background:var(--teal);color:var(--bg);font:700 16px "Nunito Sans",sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn.warn{background:var(--sos);border-color:var(--sos);color:var(--sosink)}
+.btn.wide{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.tile{display:block;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.tile b{display:block;font:600 17px Outfit,sans-serif;margin-bottom:2px}
+.tile:disabled{opacity:.5;cursor:not-allowed}
+label.f,.f{display:block;font-weight:700;margin:16px 0 6px}
+input[type=text],textarea{width:100%;font:16px "Nunito Sans",sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:100px;resize:vertical}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:15px "Nunito Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--teal);color:var(--bg);border-color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal);height:34px}
+.rangehd{display:flex;justify-content:space-between;font-weight:700;margin-top:14px}
+.rangehd output{font:700 18px Outfit,sans-serif;color:var(--sun)}
+.q{border:0;padding:0;margin:0 0 20px}.q legend{font-weight:700;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px;background:var(--card)}
+.opt:has(input:checked){border-color:var(--teal);background:var(--tealbg)}
+.opt input{accent-color:var(--teal);width:20px;height:20px;flex:none}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bottom a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;font-size:13px;color:var(--soft);text-decoration:none;min-height:58px}
+.bottom a[aria-current=page]{color:var(--teal);font-weight:700}
+.bottom svg{width:24px;height:24px}
+.hero{border-radius:20px;overflow:hidden;margin:0 0 16px;line-height:0}
+.hero svg{width:100%;height:auto;display:block}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--sun)}
+.mod{display:flex;gap:12px;align-items:center}
+.num{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 16px Outfit,sans-serif;background:var(--tealbg);color:var(--teal)}
+.num.done{background:var(--teal);color:var(--bg)}
+.overlay{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:max(18px,env(safe-area-inset-top)) max(4vw,14px) 40px;display:none}
+.overlay.on{display:block}
+.overlay .in{max-width:620px;margin:0 auto}
+.breathwrap{display:grid;place-items:center;height:min(72vw,280px);margin:10px 0}
+.breath{width:min(68vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe3b8,#f2a65a);transform:scale(.55);transition:transform 4s ease-in-out;box-shadow:0 0 0 18px color-mix(in srgb,#f2a65a 18%,transparent)}
+.blabel{text-align:center;font:600 24px Outfit,sans-serif;min-height:34px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{display:grid;grid-template-columns:minmax(0,9em) 1fr 3em;gap:8px;align-items:center;font-size:15px;margin:6px 0}
+.bar .bt{background:var(--line);border-radius:6px;height:10px;overflow:hidden}.bar .bt b{display:block;height:100%;background:var(--teal);border-radius:6px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:var(--sunbg);font-size:14px;margin:0 6px 6px 0}
+.badge.off{background:var(--line);opacity:.6}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.entry{border-top:1px solid var(--line);padding:10px 0}
+.kv{margin:6px 0}.kv b{display:block;font-size:14px;color:var(--soft)}
+.crow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0}
+.crow a{color:var(--sos);white-space:nowrap}
+.leg{display:flex;gap:16px;font-size:14px}.leg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.steps{font-size:14px;color:var(--soft);font-weight:700}
+.big{font:600 clamp(36px,10vw,52px) Outfit,sans-serif;color:var(--sun);line-height:1}
+#store{display:none}
+.player{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:21;display:none;align-items:center;gap:10px;justify-content:space-between;padding:6px max(4vw,14px);background:var(--tealbg);border-top:1px solid var(--line);font-weight:700}
+.player.on{display:flex}.player.nonav{bottom:0}
+.say{background:none;border:0;color:var(--teal);font:700 15px "Nunito Sans",sans-serif;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;cursor:pointer}
+.say svg{width:20px;height:20px}
+.guide{font-size:14px;color:var(--teal);font-weight:700}
+ol.how{padding-left:1.3em;margin:0}ol.how li{margin:0 0 6px}
+@media(prefers-reduced-motion:reduce){.breath,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z" fill="currentColor"/></svg>Kompass</div>
+  <button class="sosbtn" data-act="sos" aria-haspopup="dialog">SOS</button>
+</header>
+<main>
+  <div id="store" class="card alert"><b>Speichern ist hier gerade nicht möglich.</b> Deine Eingaben gehen beim Schließen verloren. Sichere sie über „Ich“ › Backup.</div>
+  <div id="view"></div>
+</main>
+<nav class="bottom" id="nav" aria-label="Hauptnavigation">
+  <a href="#heute" data-n="heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="4"/><path d="M12 4v2M4.5 8l1.5 1M19.5 8 18 9M3 18h18"/></svg>Heute</a>
+  <a href="#kurs" data-n="kurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19c4-1 4-6 8-7s4-6 8-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>Kurs</a>
+  <a href="#uebungen" data-n="uebungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20c-5-3-8-6-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3 7-8 10z"/></svg>Übungen</a>
+  <a href="#verlauf" data-n="verlauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M5 15l4-4 3 3 6-7"/></svg>Verlauf</a>
+  <a href="#ich" data-n="ich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg>Ich</a>
+</nav>
+
+<div class="overlay" id="sos" role="dialog" aria-modal="true" aria-labelledby="sosT">
+  <div class="in">
+    <div class="row between"><h1 id="sosT">Du bist nicht allein.</h1><button class="btn ghost" data-act="sosClose">Schließen</button></div>
+    <p>Lass uns zusammen runterkommen. Wähle, was dir jetzt hilft:</p>
+    <div class="grid2">
+      <button class="tile" data-act="exNow" data-arg="atem"><b>Mit mir atmen</b><span class="soft">Ruhig ein, lang aus</span></button>
+      <button class="tile" data-act="exNow" data-arg="erdung"><b>Erdung 5-4-3-2-1</b><span class="soft">Zurück ins Hier und Jetzt</span></button>
+    </div>
+    <div class="card teal" style="margin-top:14px"><h2>Mein Notfallplan</h2><div id="sosPlan"></div></div>
+    <div class="card alert"><h2>Sofort Hilfe</h2><p>Wenn du daran denkst, dir etwas anzutun, oder in akuter Gefahr bist, ruf bitte jetzt an:</p><div id="sosNums"></div></div>
+  </div>
+</div>
+<div class="player" id="player" role="region" aria-label="Vorlesen"><span id="plT">Vorlesen …</span><div class="row"><button class="btn ghost" data-act="ttsPause" id="plP">Pause</button><button class="btn ghost" data-act="ttsStop">Stopp</button></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const KEY='kompass_v1';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtD=ts=>new Date(ts).toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+const fmtDT=ts=>new Date(ts).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl=v=>esc(v).replace(/\n/g,'<br>');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+/* ---------- Daten ---------- */
+function blank(){return{v:1,created:Date.now(),onb:false,country:'beide',
+ profile:{name:'',situation:'',reason:'',goals:'',themes:'',themesLong:'',feelings:[],feelingsWhen:'',body:[],bodyHow:'',patterns:'',patternsReact:'',wishes:'',attach:null,shadow:[],shadowOwn:'',strengths:'',resources:'',proud:'',safePlace:'',sunSentences:[]},
+ explore:{},assess:[],checks:[],journal:[],mods:{},plan:{warn:'',helps:'',people:'',reasons:'',pros:''},weekly:{},nc:null,lastBackup:null}}
+let S,canStore=true;
+function merge(d){const b=blank();if(!d||typeof d!=='object')return b;const o=Object.assign(b,d);o.profile=Object.assign(blank().profile,d.profile||{});o.plan=Object.assign(blank().plan,d.plan||{});return o}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){canStore=false}S=merge(d)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canStore=false}$('#store').style.display=canStore?'none':'block'}
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- Inhalte ---------- */
+const FEEL=['allein','traurig','verlassen','nicht gewollt','ängstlich','unruhig','wütend','enttäuscht','schuldig','beschämt','leer','erschöpft','eifersüchtig','sehnsüchtig','ruhig','hoffnungsvoll','erleichtert','dankbar','verbunden','stolz'];
+const BODY=['Kopf','Mund / Kiefer','Hals','Brust','Herz','Bauch','Schultern','Rücken','Hände','Beine','ganzer Körper','nichts Bestimmtes'];
+const HELP=['Atmen','Erdung','Bewegung','Mit jemandem reden','Schreiben','Musik','Natur','Selbstmitgefühl','Ablenkung','Ausruhen','Nichts hat geholfen'];
+const TRAPS=['Schwarz-Weiß-Denken','Katastrophisieren','Gedankenlesen','Verallgemeinern','Personalisieren','Gefühl = Fakt','Sollte-Sätze','Positives abwerten'];
+const VALUES=['Verbundenheit','Ehrlichkeit','Freiheit','Kreativität','Gesundheit','Familie','Freundschaft','Lernen','Mut','Ruhe','Abenteuer','Fürsorge','Gerechtigkeit','Humor','Spiritualität','Wachstum'];
+const BELIEFS=['Ich bin nicht gewollt','Ich bin allein','Ich genüge nicht','Ich bin nicht liebenswert','Ich bin falsch','Ich bin zu viel','Ich bin der/die Kleine','Ich darf keine Fehler machen','Ich muss es allen recht machen','Ich werde verlassen','Ich bin nicht wichtig','Ich bin nicht sicher'];
+const CRISIS={DE:[['Telefonseelsorge, kostenlos, rund um die Uhr','0800 111 0 111'],['Telefonseelsorge','0800 111 0 222'],['Telefonseelsorge','116 123'],['Notruf','112']],AU:[['Lifeline, rund um die Uhr','13 11 14'],['Suicide Call Back Service','1300 659 467'],['Notruf','000']]};
+
+const Q={
+ who5:{t:'Wohlbefinden (WHO-5)',intro:'Wie hast du dich in den letzten zwei Wochen gefühlt?',items:['Ich war froh und guter Laune.','Ich habe mich ruhig und entspannt gefühlt.','Ich habe mich energisch und aktiv gefühlt.','Ich habe mich beim Aufwachen frisch und ausgeruht gefühlt.','Mein Alltag war voller Dinge, die mich interessieren.'],opts:[['Die ganze Zeit',5],['Meistens',4],['Etwas mehr als die Hälfte der Zeit',3],['Etwas weniger als die Hälfte der Zeit',2],['Ab und zu',1],['Zu keinem Zeitpunkt',0]]},
+ phq9:{t:'Stimmung (PHQ-9)',intro:'Wie oft fühltest du dich in den letzten zwei Wochen durch Folgendes beeinträchtigt?',items:['Wenig Interesse oder Freude an deinen Tätigkeiten','Niedergeschlagenheit, Schwermut oder Hoffnungslosigkeit','Schwierigkeiten ein- oder durchzuschlafen oder vermehrter Schlaf','Müdigkeit oder das Gefühl, keine Energie zu haben','Verminderter Appetit oder übermäßiges Bedürfnis zu essen','Schlechte Meinung von dir selbst; Gefühl, ein Versager zu sein oder andere enttäuscht zu haben','Schwierigkeiten, dich zu konzentrieren, z. B. beim Lesen oder Fernsehen','Verlangsamte Bewegungen oder Sprache – oder im Gegenteil: sehr unruhig und zappelig','Gedanken, dass du lieber tot wärst oder dir Leid zufügen möchtest'],opts:[['Überhaupt nicht',0],['An einzelnen Tagen',1],['An mehr als der Hälfte der Tage',2],['Beinahe jeden Tag',3]]},
+ gad7:{t:'Anspannung & Angst (GAD-7)',intro:'Wie oft fühltest du dich in den letzten zwei Wochen durch Folgendes beeinträchtigt?',items:['Nervosität, Ängstlichkeit oder Anspannung','Nicht in der Lage sein, Sorgen zu stoppen oder zu kontrollieren','Übermäßige Sorgen über verschiedene Dinge','Schwierigkeiten zu entspannen','So unruhig, dass Stillsitzen schwerfällt','Schnell verärgert oder gereizt','Gefühl der Angst, als könnte etwas Schlimmes passieren'],opts:[['Überhaupt nicht',0],['An einzelnen Tagen',1],['An mehr als der Hälfte der Tage',2],['Beinahe jeden Tag',3]]}
+};
+const ATT=[['Ich mache mir oft Sorgen, verlassen zu werden.','a'],['Es fällt mir schwer, mich auf andere zu verlassen.','v'],['Ich brauche viel Bestätigung, dass ich geliebt werde.','a'],['Wenn mir jemand sehr nahe kommt, ziehe ich mich zurück.','v'],['Wenn sich mein Partner nicht meldet, werde ich schnell unruhig.','a'],['Ich zeige ungern, wie es mir wirklich geht.','v'],['Ich habe Angst, zu viel für andere zu sein.','a'],['Ich fühle mich am wohlsten, wenn ich niemanden brauche.','v']];
+const ATTO=[['Stimmt gar nicht',1],['Stimmt eher nicht',2],['Teils, teils',3],['Stimmt eher',4],['Stimmt genau',5]];
+
+const EXPLORE=[
+ {t:'Was dich gerade bewegt',p:'Heute geht es um deine Kernthemen. Schreib so viel oder so wenig, wie sich richtig anfühlt.',f:[{k:'themes',l:'Was beschäftigt dich im Moment am meisten?'},{k:'themesLong',l:'Welche Themen begleiten dich schon länger in deinem Leben?'}]},
+ {t:'Deine wiederkehrenden Gefühle',p:'Welche Gefühle tauchen bei dir immer wieder auf? Wähle alle, die passen.',f:[{k:'feelings',type:'chips',opts:FEEL},{k:'feelingsWhen',l:'In welchen Momenten tauchen sie typischerweise auf?'}]},
+ {t:'Deine Körpersignale',p:'Gefühle zeigen sich oft zuerst im Körper. Wo spürst du belastende Gefühle meistens?',f:[{k:'body',type:'chips',opts:BODY},{k:'bodyHow',l:'Wie fühlt es sich an? (Druck, Enge, Kribbeln, Leere …)'}]},
+ {t:'Deine Beziehungsmuster',p:'Viele Menschen erleben in Beziehungen immer wieder Ähnliches. Das ist kein Zufall – und kein Versagen.',f:[{k:'patterns',l:'Was passiert in deinen Beziehungen immer wieder ähnlich?'},{k:'patternsReact',l:'Wie reagierst du, wenn du dich zurückgewiesen oder allein fühlst?'},{k:'wishes',l:'Was wünschst du dir von einer Beziehung am meisten?'}]},
+ {t:'Dein Bindungsstil',p:'Ein kurzer Selbstcheck zur Orientierung – keine Diagnose. Wie sehr treffen diese Sätze auf dich zu?',att:true},
+ {t:'Dein Schattenkind',p:'Kinder ziehen aus schmerzhaften Erfahrungen Schlüsse über sich selbst. Welche Sätze kennst du von dir? Nur anschauen, nicht bewerten.',f:[{k:'shadow',type:'chips',opts:BELIEFS},{k:'shadowOwn',l:'Ein eigener Satz, der fehlt (optional)'}]},
+ {t:'Dein Sonnenkind',p:'Zum Abschluss deine Kraftquellen. Sie sind genauso Teil von dir wie die schweren Gefühle.',f:[{k:'strengths',l:'Was magst du an dir? Was schätzen andere an dir?'},{k:'resources',l:'Was gibt dir Kraft – Menschen, Orte, Tätigkeiten?'},{k:'proud',l:'Worauf bist du stolz?'}]}
+];
+
+const MODS=[
+ {id:'m1',t:'Gefühle verstehen und benennen',imp:'Benenne heute dreimal, was du gerade fühlst – nur ein Wort reicht.',
+  edu:['Gefühle sind Signale. Sie zeigen dir, was dir wichtig ist und welches Bedürfnis gerade nicht erfüllt ist: Trauer zeigt Verlust, Angst zeigt eine mögliche Gefahr, Wut zeigt eine verletzte Grenze.','Oft liegt unter einem Gefühl noch ein anderes. Hinter Wut kann Verletzung stecken, hinter Leere tiefe Traurigkeit.','Studien zum sogenannten Affect Labeling zeigen: Wer ein Gefühl in Worte fasst, senkt messbar seine innere Erregung. Benennen ist also schon Regulation.'],
+  r:['Welche Gefühle kennst du gut – und welche fallen dir schwer zu zeigen?','Was hast du als Kind über Gefühle gelernt? Durften sie da sein?'],
+  x:{w:'gefuehl',l:'Gefühls-Tagebuch öffnen'},task:'Schreib diese Woche täglich ein Gefühl mit Körperstelle und Auslöser auf.'},
+ {id:'m2',t:'Stabilisierung & sicherer innerer Ort',imp:'Besuche heute kurz deinen sicheren inneren Ort – auch wenn es dir gut geht.',
+  edu:['Bevor man an alte Verletzungen geht, braucht das Nervensystem sichere Anker. Das Modell des Toleranzfensters beschreibt: Innerhalb des Fensters kannst du fühlen und denken zugleich. Darüber wirst du überflutet (Panik, Druck, Enge), darunter wirst du taub und leer.','Stabilisierungsübungen erweitern dieses Fenster. Deshalb werden in der Traumatherapie erst Ressourcen aufgebaut, bevor man zu belastenden Erinnerungen geht.','Nach diesem Modul wird die Gefühlsbrücke freigeschaltet – mit Stopp-Taste und sicherem Ort im Rücken.'],
+  r:['Woran merkst du, dass du aus deinem Toleranzfenster rutschst?','Was hilft dir heute schon, dich zu beruhigen?'],
+  x:{e:'ort',l:'Übung: Sicherer innerer Ort'},task:'Übe den sicheren Ort dreimal diese Woche, auch an guten Tagen.'},
+ {id:'m3',t:'Mein Schattenkind: Glaubenssätze erkennen',imp:'Achte heute darauf, wann einer deiner alten Sätze im Kopf auftaucht. Nur bemerken.',
+  edu:['Kinder können schmerzhafte Erfahrungen nicht einordnen. Sie ziehen Schlüsse über sich selbst: „Ich bin nicht gewollt“, „Ich bin allein“. Damals war das eine verständliche Erklärung.','Diese Glaubenssätze (in der Schematherapie: Schemata) wirken weiter. Sie färben, wie wir Situationen wahrnehmen, und werden in Krisen besonders laut – zum Beispiel bei einer Trennung.','Um sich vor dem Schmerz zu schützen, entwickeln wir Schutzstrategien: Rückzug, Anpassung, Kontrolle, Perfektionismus oder Angriff.'],
+  r:['Welche Sätze über dich hörst du innerlich, wenn es dir schlecht geht?','In welchen Situationen werden sie laut?','Welche Schutzstrategie nutzt du dann – und was kostet sie dich?'],
+  pick:'shadow',task:'Notiere im Gefühls-Tagebuch, wann ein Glaubenssatz anspringt.'},
+ {id:'m4',t:'Mein Sonnenkind: Stärken und neue Sätze',imp:'Such heute einen kleinen Beweis für deinen neuen Sonnenkind-Satz.',
+  edu:['Das Sonnenkind steht für deine gesunden, lebendigen Anteile: Neugier, Wärme, Humor, Mut.','Neue Sätze wirken nicht durch bloßes Wiederholen. Sie werden stark, wenn du sie mit echten Erfahrungen verbindest – mit Momenten, in denen sie schon wahr waren.','Ziel ist nicht, das Schattenkind loszuwerden, sondern dass der Erwachsene in dir es tröstet und das Sonnenkind öfter ans Steuer lässt.'],
+  r:['Was mögen andere an dir?','Wann hast du dich zuletzt lebendig gefühlt?'],
+  x:{e:'glaubenssatz',l:'Übung: Glaubenssatz umwandeln'},task:'Lies deinen neuen Satz jeden Morgen und finde täglich einen kleinen Beweis.'},
+ {id:'m5',t:'Gedanken prüfen',imp:'Ein Gedanke ist kein Fakt. Frag dich heute einmal: Woher weiß ich das eigentlich?',
+  edu:['Die kognitive Verhaltenstherapie zeigt: Nicht nur eine Situation selbst, sondern auch unsere Gedanken darüber bestimmen, wie wir uns fühlen und handeln.','Automatische Gedanken schießen blitzschnell ein und folgen oft typischen Denkfallen – etwa Schwarz-Weiß-Denken („Ich werde nie wieder jemanden finden“) oder Gedankenlesen („Sie denkt, ich bin erbärmlich“).','Gedanken sind Hypothesen. Du darfst sie prüfen wie ein fairer Richter: Was spricht dafür, was dagegen?'],
+  r:['Welcher Gedanke über die Trennung tut am meisten weh?','Welche Denkfalle erkennst du bei dir öfter?'],
+  x:{e:'protokoll',l:'Übung: Gedankenprotokoll'},task:'Schreib diese Woche drei Gedankenprotokolle.'},
+ {id:'m6',t:'Bindung & Beziehungsmuster',imp:'Wenn heute Unruhe in Beziehungen aufkommt: Was braucht der kleine Teil in dir gerade?',
+  edu:['Die Bindungstheorie (Bowlby, Ainsworth) beschreibt, wie frühe Erfahrungen mit Bezugspersonen innere Modelle von Beziehung prägen: Bin ich liebenswert? Sind andere verlässlich?','Bei ängstlicher Bindung ist die Angst vor dem Verlassenwerden groß, man sucht viel Nähe und Bestätigung. Bei vermeidender Bindung fühlt sich Nähe schnell eng an, man zieht sich zurück. Viele Menschen tragen beides in sich.','Die gute Nachricht: Bindungsmuster sind veränderbar. Durch sichere Beziehungen und Selbstreflexion entsteht „erarbeitete Sicherheit“.'],
+  r:['Wie reagierst du, wenn sich ein Partner zurückzieht?','Erkennst du ein Muster über mehrere Beziehungen hinweg?','Was hättest du als Kind von deinen Eltern gebraucht?'],
+  pick:'attach',task:'Beobachte eine Situation, in der dein Bindungssystem anspringt – und notiere, was du da gebraucht hättest.'},
+ {id:'m7',t:'Liebeskummer verarbeiten',imp:'Trauer um eine Beziehung ist kein Rückschritt, sondern Verarbeitung. Gib ihr heute einen kleinen Raum.',
+  edu:['Trennungsschmerz ist echter Schmerz: Studien zeigen, dass dabei ähnliche Hirnregionen aktiv sind wie bei körperlichem Schmerz und bei Entzug. Sehnsucht und Grübeln sind also keine Schwäche.','Verarbeitung verläuft nicht linear: Nicht-wahrhaben-Wollen, Sehnsucht und Protest, Verzweiflung und schließlich Neuorientierung wechseln sich ab.','Abstand (Kontaktpause) hilft dem Gehirn, sich zu entwöhnen. Und Forschung zeigt: Wer sich auch die nicht so guten Seiten der Beziehung bewusst macht, löst sich leichter – selbst wenn das kurzfristig traurig macht.','Wichtig: Eine Trennung kann alte Wunden wie „Ich bin nicht gewollt“ berühren. Der heutige Schmerz ist dann doppelt – der Verlust von jetzt und das alte Gefühl von damals.'],
+  r:['Was vermisst du am meisten?','Was war in der Beziehung nicht gut für dich?','Was hat die Trennung mit deinem alten Gefühl, allein zu sein, zu tun?'],
+  nc:true,task:'Schreib einen Brief an deine Ex-Partnerin oder deinen Ex-Partner, den du nicht abschickst.'},
+ {id:'m8',t:'Selbstmitgefühl & innerer Kritiker',imp:'Sprich heute einmal so mit dir, wie du mit einem guten Freund sprechen würdest.',
+  edu:['Der innere Kritiker ist oft eine verinnerlichte Stimme aus der Vergangenheit. Er will eigentlich schützen, tut es aber mit Härte.','Die Compassion Focused Therapy (Paul Gilbert) beschreibt drei Systeme: Bedrohung, Antrieb und Beruhigung. Selbstkritik hält das Bedrohungssystem an, Selbstmitgefühl aktiviert das Beruhigungssystem.','Forschung (u. a. Kristin Neff) zeigt: Mehr Selbstmitgefühl hängt mit weniger Depression und Angst zusammen – und es macht nicht bequem, sondern widerstandsfähiger.'],
+  r:['Wie spricht dein innerer Kritiker mit dir?','An wessen Stimme erinnert er dich?','Wie würde eine liebevolle Stimme stattdessen sprechen?'],
+  x:{e:'mitgefuehl',l:'Übung: Selbstmitgefühls-Pause'},task:'Mach täglich eine Selbstmitgefühls-Pause.'},
+ {id:'m9',t:'Emotionsregulation & Stresstoleranz',imp:'Wenn ein Gefühl stark wird: Es ist eine Welle. Sie kommt, sie bricht, sie geht.',
+  edu:['Aus der Dialektisch-Behavioralen Therapie (DBT) stammen sogenannte Skills: Fertigkeiten, um starke Gefühle auszuhalten, ohne etwas zu tun, das langfristig schadet.','Hilfreich sind: Gefühle als Welle beobachten („Wellenreiten“), langsames Ausatmen, intensive Bewegung, Ablenkung mit Absicht, und das „entgegengesetzte Handeln“ – etwa bei Rückzugsdrang bewusst Kontakt suchen.','Die Basis bilden Schlaf, regelmäßiges Essen und Bewegung. Ein erschöpfter Körper hat ein kleineres Toleranzfenster.'],
+  r:['Was tust du, wenn ein Gefühl sehr stark wird?','Was davon hilft dir langfristig, was nur kurz?'],
+  x:{e:'atem',l:'Übung: Atmen'},plan:true,task:'Trag fünf Skills, die dir bei hoher Anspannung helfen, in deinen Notfallplan ein.'},
+ {id:'m10',t:'Grenzen setzen & Bedürfnisse äußern',imp:'Wo hast du heute Ja gesagt, obwohl du Nein meintest?',
+  edu:['Wer früh gelernt hat „Ich bin nicht gewollt“, passt sich oft an, um nicht wieder abgelehnt zu werden. Eigene Bedürfnisse fallen dabei unter den Tisch.','Bedürfnisse zu äußern ist eine Fertigkeit. Hilfreich sind Ich-Botschaften: „Ich fühle mich …, wenn …, und ich wünsche mir …“.','Aus der DBT stammt ein Leitfaden: die Situation beschreiben, das Gefühl ausdrücken, klar bitten, erklären, warum es beiden nützt – ruhig bleiben und verhandlungsbereit sein.'],
+  r:['Wo sagst du Ja, obwohl du Nein meinst?','Welches Bedürfnis kommt bei dir zu kurz?','Wie könnte eine Ich-Botschaft dafür klingen?'],
+  task:'Setze diese Woche eine kleine Grenze oder äußere eine Bitte mit einer Ich-Botschaft.'},
+ {id:'m11',t:'Werte & Zukunft gestalten',imp:'Mach heute einen kleinen Schritt in Richtung eines deiner Werte.',
+  edu:['Die Akzeptanz- und Commitment-Therapie (ACT) unterscheidet Ziele und Werte: Ein Ziel erreicht man, ein Wert ist eine Richtung, wie ein Kompass.','Nach einer Trennung geht oft auch ein Teil der Identität verloren. Werte helfen, das eigene Leben unabhängig von einer Beziehung neu auszurichten.','Schwere Gefühle dürfen mitkommen. Du musst nicht erst glücklich sein, um wertvoll zu handeln.'],
+  r:['Was ist dir im Leben wichtig – unabhängig von einer Beziehung?','Wie soll dein Leben in einem Jahr aussehen?'],
+  x:{e:'werte',l:'Übung: Werte-Kompass'},task:'Mach jeden Tag einen kleinen wertebasierten Schritt.'},
+ {id:'m12',t:'Rückfallprophylaxe: mein Notfallplan',imp:'Rückschläge gehören zum Weg. Was hast du schon gelernt, das dir dann hilft?',
+  edu:['Rückschläge sind normal und kein Zeichen, dass alles umsonst war. Entscheidend ist, sie früh zu erkennen.','Frühwarnzeichen sind oft klein: schlechter schlafen, sich zurückziehen, alte Sätze werden lauter.','Ein Notfallplan bündelt, was dir hilft, wen du anrufen kannst und wofür es sich lohnt – geschrieben in guten Zeiten für schwere Zeiten.'],
+  r:['Was hat dir in diesem Programm am meisten geholfen?','Woran merkst du früh, dass es dir schlechter geht?'],
+  plan:true,task:'Teile deinen Notfallplan mit einer vertrauten Person.'}
+];
+
+const GENERAL=['Gefühle sind wie Wellen: Sie steigen, erreichen einen Höhepunkt und ebben wieder ab. Du musst sie nicht wegmachen.','Schreib heute einen Satz auf, den du als Kind gebraucht hättest.','Allein sein heißt nicht verlassen sein. Wem könntest du heute kurz schreiben?','Mach heute etwas Kleines nur für dich: ein Spaziergang, ein Lied, eine warme Mahlzeit.','Achte heute darauf, wo sich dein Körper entspannt anfühlt – auch wenn es nur ein kleiner Bereich ist.','Fortschritt ist nicht gerade. Ein schwerer Tag löscht keine guten Tage.'];
+const GENTLE=['Heute zählt nur eins: gut durch den Tag kommen. Alles andere darf warten.','Wenn es eng wird: Füße auf den Boden, langsam ausatmen, drei Dinge benennen, die du siehst.','Du musst heute nichts lösen. Sei so freundlich zu dir, wie du es zu einem guten Freund wärst.','Du darfst Hilfe annehmen. Dein Notfallplan und die SOS-Taste sind immer da.'];
+
+const EX={
+ atem:{t:'Atmen',cat:'Akut',d:'Langsames Ausatmen beruhigt das Nervensystem. 2–5 Minuten.',custom:true},
+ erdung:{t:'Erdung 5-4-3-2-1',cat:'Akut',d:'Holt dich mit allen Sinnen zurück ins Hier und Jetzt.',s:[
+  {h:'5 Dinge, die du siehst',p:'Schau dich um und benenne fünf Dinge. Ruhig ganz einfache.',k:'s5'},
+  {h:'4 Dinge, die du spürst',p:'Den Boden unter den Füßen, die Kleidung, die Temperatur der Luft …',k:'s4'},
+  {h:'3 Dinge, die du hörst',p:'Nahe und ferne Geräusche.',k:'s3'},
+  {h:'2 Dinge, die du riechst',p:'Oder zwei Gerüche, die du magst.',k:'s2'},
+  {h:'1 Sache, die du schmeckst',p:'Oder ein freundlicher Satz, den du dir jetzt sagst.',k:'s1'}],end:'Spür deine Füße auf dem Boden. Du bist hier, jetzt, erwachsen – und in Sicherheit.'},
+ ort:{t:'Sicherer innerer Ort',cat:'Stabilisierung',d:'Ein innerer Rückzugsort, den du immer bei dir hast.',s:[
+  {h:'Ankommen',p:'Setz dich bequem hin. Atme ein paar Mal langsam aus. Wenn du magst, schließ die Augen.'},
+  {h:'Den Ort finden',p:'Stell dir einen Ort vor, an dem du dich sicher und wohl fühlst – echt oder ausgedacht. Nur du entscheidest, wer oder was dort sein darf.',k:'place',l:'Mein Ort'},
+  {h:'Sehen',p:'Was siehst du dort? Farben, Licht, Formen.',k:'see'},
+  {h:'Hören, riechen, spüren',p:'Welche Geräusche, Düfte, Temperaturen gibt es dort?',k:'sense'},
+  {h:'Der Körper',p:'Wie fühlt sich dein Körper an diesem Ort an? Wo spürst du Ruhe?',k:'bodyf'},
+  {h:'Ein Anker',p:'Gib deinem Ort ein Stichwort oder eine kleine Geste (z. B. Hand aufs Herz). Damit kannst du ihn später schnell aufrufen.',k:'anchor',l:'Mein Anker'}],end:'Du kannst jederzeit an diesen Ort zurückkehren. Komm jetzt langsam zurück in den Raum.',onSave:d=>{if(d.place)S.profile.safePlace=d.place+(d.anchor?' – Anker: '+d.anchor:'')}},
+ scan:{t:'Body-Scan',cat:'Stabilisierung',d:'Mit freundlicher Aufmerksamkeit durch den Körper wandern.',s:[
+  {h:'Füße',p:'Richte deine Aufmerksamkeit auf deine Füße. Spür den Kontakt zum Boden. Nichts muss sich verändern.'},
+  {h:'Beine',p:'Wandere zu Unterschenkeln, Knien, Oberschenkeln. Schwer, leicht, warm, kühl?'},
+  {h:'Bauch & Rücken',p:'Spür, wie sich der Bauch beim Atmen hebt und senkt.'},
+  {h:'Brust & Hals',p:'Wenn du hier Druck spürst: Atme sanft dorthin, als würdest du ihm Platz machen.'},
+  {h:'Schultern & Arme',p:'Lass die Schultern ein kleines Stück sinken.'},
+  {h:'Gesicht',p:'Kiefer, Mund, Stirn. Darf sich etwas lösen?'},
+  {h:'Ganzer Körper',p:'Nimm deinen ganzen Körper wahr, so wie er gerade ist.',k:'notice',l:'Was ist dir aufgefallen?'}],end:'Bewege langsam Finger und Zehen und komm zurück.'},
+ protokoll:{t:'Gedankenprotokoll',cat:'Gedanken',d:'Belastende Gedanken prüfen wie ein fairer Richter.',s:[
+  {h:'Situation',p:'Was ist passiert? Nur die Fakten.',k:'sit'},
+  {h:'Gefühl',p:'Was hast du gefühlt und wie stark (0–100 %)?',k:'feel'},
+  {h:'Automatischer Gedanke',p:'Was ging dir durch den Kopf?',k:'thought'},
+  {h:'Denkfalle',p:'Erkennst du eine typische Denkfalle?',k:'trap',type:'chips',opts:TRAPS},
+  {h:'Was spricht dafür?',p:'Fakten, keine Gefühle.',k:'pro'},
+  {h:'Was spricht dagegen?',p:'Was würde ein guter Freund dazu sagen?',k:'contra'},
+  {h:'Ausgewogener Gedanke',p:'Ein Gedanke, der beides berücksichtigt.',k:'balanced'}],end:'Wie stark ist das Gefühl jetzt? Gedanken zu prüfen wird mit Übung leichter.'},
+ glaubenssatz:{t:'Glaubenssatz umwandeln',cat:'Gedanken',d:'Vom Schattenkind-Satz zum Sonnenkind-Satz.',s:[
+  {h:'Der alte Satz',p:'Welcher Glaubenssatz belastet dich gerade?',k:'old',type:'chips1',src:'shadow'},
+  {h:'Wann spürst du ihn?',p:'In welchen Situationen wird er laut?',k:'when'},
+  {h:'Damals und heute',p:'Was war damals, als Kind, wahr? Und was ist heute anders – du bist erwachsen, hast eigene Möglichkeiten?',k:'then'},
+  {h:'Gegenbeweise',p:'Welche Erfahrungen aus deinem Leben widersprechen dem alten Satz?',k:'proof'},
+  {h:'Dein neuer Satz',p:'Formuliere einen Satz, der sich wahr und stimmig anfühlt – nicht übertrieben positiv. Zum Beispiel: „Ich bin gewollt, so wie ich bin.“',k:'neu',l:'Mein Sonnenkind-Satz'}],end:'Lies den neuen Satz laut. Spür nach, wo er sich im Körper gut anfühlt.',onSave:d=>{if(d.neu&&!S.profile.sunSentences.includes(d.neu))S.profile.sunSentences.push(d.neu)}},
+ mitgefuehl:{t:'Selbstmitgefühls-Pause',cat:'Herz',d:'Drei Schritte, angelehnt an Kristin Neff.',s:[
+  {h:'Achtsamkeit',p:'Sag dir innerlich: „Das ist gerade ein schwerer Moment. Das tut weh.“',k:'pain',l:'Was tut gerade weh?'},
+  {h:'Verbundenheit',p:'Sag dir: „Schmerz gehört zum Menschsein. Viele Menschen fühlen gerade etwas Ähnliches. Ich bin damit nicht allein.“'},
+  {h:'Freundlichkeit',p:'Leg eine Hand aufs Herz oder an eine Stelle, die sich gut anfühlt. Was würdest du einem guten Freund in dieser Lage sagen? Sag es dir selbst.',k:'kind',l:'Mein freundlicher Satz'}],end:'Spür die Wärme deiner Hand. Du darfst dir selbst ein guter Freund sein.'},
+ dank:{t:'Drei gute Dinge',cat:'Herz',d:'Den Blick sanft auf das lenken, was trägt.',s:[
+  {h:'Erstens',p:'Was war heute gut, auch wenn es klein war?',k:'g1'},{h:'Zweitens',p:'Wofür bist du dankbar?',k:'g2'},{h:'Drittens',p:'Was hast du heute gut gemacht?',k:'g3'}],end:'Kleine gute Dinge zählen. Sie sammeln sich.'},
+ werte:{t:'Werte-Kompass',cat:'Herz',d:'Was dir wirklich wichtig ist – als Richtung.',s:[
+  {h:'Deine Werte',p:'Wähle bis zu drei Werte, die dir besonders wichtig sind.',k:'vals',type:'chips',opts:VALUES},
+  {h:'Wie lebst du sie?',p:'Wie viel Raum haben diese Werte gerade in deinem Leben?',k:'now'},
+  {h:'Ein kleiner Schritt',p:'Was ist ein kleiner, konkreter Schritt in diese Richtung – diese Woche?',k:'step'}],end:'Werte sind wie ein Kompass: Man erreicht sie nie ganz, aber sie zeigen den Weg.'},
+ bruecke:{t:'Gefühlsbrücke',cat:'Tiefe Arbeit',deep:true,gate:'m2',d:'Ein heutiges Gefühl zu seinem Ursprung zurückverfolgen – behutsam und mit Stopp-Taste.',s:[
+  {h:'Erst der sichere Ort',p:'Ruf kurz deinen sicheren inneren Ort auf. Du kannst jederzeit dorthin zurück oder auf „Stopp“ tippen.'},
+  {h:'Eine Situation von heute',p:'Wähle eine typische Situation aus deinem Erwachsenenleben, in der ein alter Glaubenssatz anspringt.',k:'sit'},
+  {h:'Mit Abstand hineinspüren',p:'Stell dir die Situation vor – gern wie auf einer Leinwand, mit Abstand. Welches Gefühl kommt, und wo im Körper?',k:'feel'},
+  {h:'Die Brücke',p:'Lass dich von diesem Gefühl zurückführen – nur so weit, wie es sich in Ordnung anfühlt. Du schaust als Erwachsener von außen zu. Welche Erinnerung taucht auf? Es muss keine kommen.',k:'memory'},
+  {h:'Was hat das Kind gebraucht?',p:'Schau auf das Kind von damals. Was hätte es gebraucht – Schutz, Trost, gesehen werden?',k:'need'},
+  {h:'Der Erwachsene von heute',p:'Was möchtest du als Erwachsener diesem Kind heute sagen?',k:'say'},
+  {h:'Zurückkommen',p:'Verabschiede dich von dem Bild. Geh an deinen sicheren Ort. Spür deine Füße und benenne drei Dinge, die du siehst.'}],end:'Das war intensive Arbeit. Gönn dir jetzt etwas Ruhiges. Wenn sehr viel hochkommt, ist eine Therapeutin oder ein Therapeut der richtige Ort, um hier weiterzuarbeiten.'}
+};
+const BREATH={ruhig:{l:'Beruhigend (4 ein, 6 aus)',p:[['Einatmen',4,1],['Ausatmen',6,.55]]},box:{l:'Box (4-4-4-4)',p:[['Einatmen',4,1],['Halten',4,1],['Ausatmen',4,.55],['Halten',4,.55]]}};
+const LABELS={sit:'Situation',feel:'Gefühl',thought:'Gedanke',trap:'Denkfalle',pro:'Dafür',contra:'Dagegen',balanced:'Ausgewogener Gedanke',old:'Alter Satz',when:'Wann',then:'Damals & heute',proof:'Gegenbeweise',neu:'Neuer Satz',pain:'Was weh tut',kind:'Freundlicher Satz',g1:'Gut',g2:'Dankbar für',g3:'Gut gemacht',vals:'Werte',now:'Wie gelebt',step:'Schritt',memory:'Erinnerung',need:'Was das Kind brauchte',say:'Was ich ihm heute sage',place:'Ort',see:'Sehen',sense:'Sinne',bodyf:'Körper',anchor:'Anker',notice:'Bemerkt',s5:'Sehen',s4:'Spüren',s3:'Hören',s2:'Riechen',s1:'Schmecken / Satz'};
+
+/* ---------- Bausteine ---------- */
+const chips=(n,opts,sel=[],single)=>`<div class="chips" role="group">${opts.map(o=>`<button type="button" class="chip" data-chip="${n}" data-v="${esc(o)}"${single?' data-single="1"':''} aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join('')}</div>`;
+const readChips=n=>[...document.querySelectorAll(`.chip[data-chip="${n}"][aria-pressed="true"]`)].map(b=>b.dataset.v);
+const rng=(id,l,min,max,val,lo,hi)=>`<div class="rangehd"><label for="${id}">${l}</label><output id="${id}_o">${val}</output></div><input type="range" id="${id}" min="${min}" max="${max}" value="${val}" data-out="${id}_o"><div class="row between soft"><small>${lo}</small><small>${hi}</small></div>`;
+const area=(id,l,v='',attr='')=>`<label class="f" for="${id}">${l}</label><textarea id="${id}" ${attr}>${esc(v)}</textarea>`;
+const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const num=id=>{const e=document.getElementById(id);return e?+e.value:null};
+function crisisHtml(){const cs=S.country==='beide'?['DE','AU']:[S.country];return cs.map(c=>`<h3 style="margin-top:12px">${c==='DE'?'Deutschland':'Australien'}</h3>`+CRISIS[c].map(([n,t])=>`<div class="crow"><span>${n}</span><a href="tel:${t.replace(/\s/g,'')}"><b>${t}</b></a></div>`).join('')).join('')}
+function sunSvg(m){const y=Math.round(205-(m-1)*16);return `<svg viewBox="0 0 600 230" role="img" aria-label="Sonnenaufgang – deine letzte Stimmung: ${m} von 10"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sunbg)"/><stop offset="1" style="stop-color:var(--card)"/></linearGradient><radialGradient id="sg" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe9c4"/><stop offset="1" stop-color="#f2a65a"/></radialGradient></defs><rect width="600" height="230" style="fill:url(#sky)"/><circle cx="300" cy="${y}" r="86" fill="#f2a65a" opacity=".16"/><circle cx="300" cy="${y}" r="54" fill="url(#sg)"/><path d="M0 168 Q150 120 300 158 T600 146 V230 H0Z" style="fill:var(--teal)" opacity=".3"/><path d="M0 194 Q170 156 330 188 T600 182 V230 H0Z" style="fill:var(--teal)" opacity=".6"/><path d="M0 214 Q200 198 400 211 T600 206 V230H0Z" style="fill:var(--teal)"/></svg>`}
+function sc(a){const w=sum(a.who5)*4,p=sum(a.phq9),g=sum(a.gad7);return{w,p,g,i9:a.phq9[8]||0}}
+const lvP=s=>s<5?'minimal':s<10?'leicht':s<15?'mittel':s<20?'mittelschwer':'schwer';
+const lvG=s=>s<5?'minimal':s<10?'leicht':s<15?'mittel':'schwer';
+const lvW=s=>s>50?'gut':s>28?'reduziert':'deutlich reduziert';
+function resultHtml(a){const r=sc(a);let h=`<div class="card"><h2>Deine Werte</h2><div class="kv"><b>Wohlbefinden (WHO-5)</b>${r.w} von 100 – ${lvW(r.w)}</div><div class="kv"><b>Stimmung (PHQ-9)</b>${r.p} von 27 – ${lvP(r.p)}e Belastung</div><div class="kv"><b>Anspannung (GAD-7)</b>${r.g} von 21 – ${lvG(r.g)}e Belastung</div><p class="soft" style="margin-top:10px">Das ist keine Diagnose, sondern ein Ausgangswert. Wiederhole die Fragebögen alle 2–4 Wochen, dann siehst du deine Entwicklung.</p></div>`;
+ if(r.p>=10||r.g>=10||r.w<=28)h+=`<div class="card sun"><h3>Deine Werte zeigen eine deutliche Belastung</h3><p>Bitte sprich mit deiner Hausärztin, deinem Hausarzt oder einer Psychotherapeutin darüber. Diese App kann dich begleiten, aber professionelle Unterstützung ist bei solchen Werten ein wichtiger Baustein.</p></div>`;
+ if(r.i9>0)h+=`<div class="card alert"><h3>Du hast angegeben, dass du Gedanken an den Tod oder daran hast, dir etwas anzutun.</h3><p>Danke, dass du ehrlich warst. Bitte bleib damit nicht allein: Sprich mit jemandem, dem du vertraust, oder ruf eine dieser Nummern an. Wenn du in akuter Gefahr bist, wähle den Notruf.</p>${crisisHtml()}</div>`;
+ return h}
+function qHtml(id,ans=[]){const q=Q[id];return `<h2>${q.t}</h2><p class="soft">${q.intro}</p>`+q.items.map((it,i)=>`<fieldset class="q"><legend>${i+1}. ${it}</legend><div class="opts">${q.opts.map(([l,v])=>`<label class="opt"><input type="radio" name="${id}_${i}" value="${v}"${ans[i]===v?' checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>`).join('')}
+function qRead(id){const a=[];for(let i=0;i<Q[id].items.length;i++){const e=document.querySelector(`input[name="${id}_${i}"]:checked`);if(!e)return null;a.push(+e.value)}return a}
+function attHtml(){const prev=S.profile.attach;return ATT.map(([t],i)=>`<fieldset class="q"><legend>${i+1}. ${t}</legend><div class="opts">${ATTO.map(([l,v])=>`<label class="opt"><input type="radio" name="att_${i}" value="${v}"${prev&&prev.raw&&prev.raw[i]===v?' checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>`).join('')}
+function attRead(){const raw=[];for(let i=0;i<ATT.length;i++){const e=document.querySelector(`input[name="att_${i}"]:checked`);if(!e)return null;raw.push(+e.value)}const a=avg(raw.filter((_,i)=>ATT[i][1]==='a')),v=avg(raw.filter((_,i)=>ATT[i][1]==='v'));const label=a>=3&&v>=3?'ängstlich-vermeidend':a>=3?'eher ängstlich':v>=3?'eher vermeidend':'eher sicher';return{raw,a:+a.toFixed(1),v:+v.toFixed(1),label}}
+function attResult(x){if(!x)return'';const txt={'eher sicher':'Du kannst Nähe und Eigenständigkeit überwiegend gut verbinden.','eher ängstlich':'Die Angst vor dem Verlassenwerden ist bei dir stark. Trennungen treffen dann besonders tief – das ist verständlich.','eher vermeidend':'Nähe fühlt sich für dich schnell eng an; du schützt dich durch Unabhängigkeit.','ängstlich-vermeidend':'Du sehnst dich nach Nähe und fürchtest sie zugleich. Das kann sich innerlich sehr zerrissen anfühlen.'}[x.label];return `<div class="card teal"><p class="kick">Orientierung, keine Diagnose</p><h3>Bindungsstil: ${esc(x.label)}</h3><p>${txt}</p><div class="bar"><span>Bindungsangst</span><span class="bt"><b style="width:${(x.a-1)/4*100}%"></b></span><span>${x.a}</span></div><div class="bar"><span>Vermeidung</span><span class="bt"><b style="width:${(x.v-1)/4*100}%"></b></span><span>${x.v}</span></div></div>`}
+
+/* ---------- Zustand ---------- */
+let ob=0,cur={mod:null,write:'gefuehl'},exS={id:null,i:-1,d:{},before:null,guided:false,gT:null},brVoice=false,brT=null,brPat='ruhig',brOn=false,jumpTo=null;
+const done=id=>!!(S.mods[id]&&S.mods[id].done);
+const curModIdx=()=>{const i=MODS.findIndex(m=>!done(m.id));return i<0?MODS.length:i};
+const unlocked=i=>i===0||done(MODS[i-1].id);
+function exploreState(){for(let i=0;i<EXPLORE.length;i++){if(!S.explore[i])return{i,open:i===0||S.explore[i-1].day<dkey()}}return{done:true}}
+const wk=(d=new Date())=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return dkey(x)};
+
+/* ---------- Ansichten ---------- */
+function onbView(){
+ const p=S.profile;
+ if(ob===0)return `<div class="hero">${sunSvg(7)}</div><h1>Willkommen bei Kompass</h1><p>Dein persönlicher Begleiter, mit dem du über die nächsten Wochen an dir arbeitest. Kompass lernt dich Schritt für Schritt kennen und macht deine Entwicklung sichtbar.</p><div class="card"><h3>Was dich erwartet</h3><p>Ein Kennenlernen mit drei kurzen Fragebögen (ca. 10 Minuten) · eine Selbsterkundung über sieben Tage · tägliche Check-ins · 12 Kursmodule · Übungen für akute Momente · eine SOS-Taste oben rechts, immer erreichbar.</p></div><div class="card sun"><p><b>Wichtig:</b> Kompass ist ein Selbsthilfe-Begleiter auf Grundlage bewährter psychologischer Methoden. Er ersetzt keine Therapie und ist kein geprüftes Medizinprodukt. Deine Daten bleiben in diesem Browser auf deinem Gerät.</p></div><button class="btn wide" data-act="obNext">Los geht's</button><button class="btn ghost wide" style="margin-top:10px" data-act="obImport">Ich habe schon ein Backup</button>`;
+ if(ob==='import')return `<h1>Backup einspielen</h1><p>Wähle deine Backup-Datei oder füge den kopierten Backup-Text ein.</p><input type="file" id="imFile" accept=".json,.txt,application/json"><label class="f" for="imText">Oder Backup-Text einfügen</label><textarea id="imText"></textarea><div class="row" style="margin-top:14px"><button class="btn ghost" data-act="obBack">Zurück</button><button class="btn" data-act="doImport">Einspielen</button></div>`;
+ if(ob===1)return `<p class="steps">Schritt 1 von 5</p><h1>Wer bist du?</h1><label class="f" for="o_name">Wie möchtest du genannt werden?</label><input type="text" id="o_name" value="${esc(p.name)}" autocomplete="given-name"><p class="f">Für welches Land sollen Krisennummern angezeigt werden?</p>${chips('country',['Deutschland','Australien','Beide'],[{DE:'Deutschland',AU:'Australien',beide:'Beide'}[S.country]],true)}<div class="row" style="margin-top:22px"><button class="btn ghost" data-act="obBack">Zurück</button><button class="btn" data-act="obNext">Weiter</button></div>`;
+ if(ob===2)return `<p class="steps">Schritt 2 von 5</p><h1>Was dich herführt</h1><p class="soft">Alles ist freiwillig und lässt sich später unter „Ich“ ergänzen.</p>${area('o_sit','Wie sieht deine Lebenssituation gerade aus?',p.situation)}${area('o_rea','Was führt dich zu Kompass?',p.reason)}${area('o_goal','Was möchtest du in den nächsten Wochen für dich erreichen?',p.goals)}<div class="row" style="margin-top:22px"><button class="btn ghost" data-act="obBack">Zurück</button><button class="btn" data-act="obNext">Weiter</button></div>`;
+ const ids=['who5','phq9','gad7'];
+ if(ob>=3&&ob<=5){const id=ids[ob-3];return `<p class="steps">Schritt ${ob} von 5</p>${qHtml(id,obA[id])}<div class="row"><button class="btn ghost" data-act="obBack">Zurück</button><button class="btn" data-act="obNext">Weiter</button></div>`}
+ return `<h1>Danke${p.name?', '+esc(p.name):''}.</h1><p>Das war der erste Schritt. Hier ist dein Ausgangspunkt:</p>${resultHtml(S.assess[S.assess.length-1])}<button class="btn wide" data-act="obFinish">Zu meinem Kompass</button>`;
+}
+let obA={};
+
+function homeView(){
+ const p=S.profile,h=new Date().getHours(),tk=dkey();
+ const greet=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
+ const todays=S.checks.filter(c=>c.day===tk),part=h<14?'morgens':'abends';
+ const didPart=todays.some(c=>c.part===part),high=todays.some(c=>c.stress>=8);
+ const last=S.checks[S.checks.length-1],mood=last?last.mood:6;
+ const es=exploreState(),mi=curModIdx();
+ let x=`<div class="hero">${sunSvg(mood)}</div><h1>${greet}${p.name?', '+esc(p.name):''}</h1>`;
+ x+=didPart?`<p class="soft">Check-in für heute ${part} erledigt. Schön, dass du da bist.</p>`:`<div class="card sun"><p class="kick">Check-in ${part}</p><h2>Wie geht es dir gerade?</h2><p>Eine Minute für dich: Stimmung, Gefühl, Körper.</p><button class="btn" data-act="go" data-arg="checkin">Check-in starten</button></div>`;
+ if(high)x+=`<div class="card alert"><h2>Heute geht es um Stabilisierung</h2><p>Deine Belastung ist heute hoch. Vertiefende Übungen pausieren – das ist Selbstfürsorge, kein Rückschritt.</p><div class="row"><button class="btn" data-act="exNow" data-arg="atem">Atmen</button><button class="btn ghost" data-act="exNow" data-arg="erdung">Erdung</button><button class="btn ghost" data-act="sos">Notfallplan</button></div></div>`;
+ x+=`<div class="card teal"><p class="kick">Tagesimpuls</p><p style="font-size:18px;margin:0">${esc(impulse())}</p>${sayBtn('imp')}</div>`;
+ x+=`<div class="card"><p class="kick">Reden hilft</p><h2>Gespräch mit Claude</h2><p>Kompass bereitet ein Gespräch vor, in dem Claude deinen Stand kennt. Dann sprichst du im Sprachmodus der Claude-App.</p><button class="btn" data-act="go" data-arg="gespraech">Gespräch vorbereiten</button></div>`;
+ const nData=S.checks.length+S.journal.length;if(nData>=3&&(!S.lastBackup||Date.now()-S.lastBackup>7*864e5))x+=`<div class="card sun"><p class="kick">Erinnerung</p><h3>${S.lastBackup?'Dein letztes Backup ist über eine Woche alt.':'Du hast noch kein Backup.'}</h3><p>Deine Einträge liegen nur auf diesem iPhone. Sichere sie, damit nichts verloren geht.</p><button class="btn" data-act="toBackup">Jetzt sichern</button></div>`;
+ if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&window.top===window)x+=`<div class="card teal"><h3>Kompass als App</h3><p>Tippe in Safari auf das Teilen-Symbol und dann auf „Zum Home-Bildschirm“. Danach öffnest du Kompass wie eine App. Wichtig: Die Home-Bildschirm-App hat ihren eigenen Speicher – spiel dein Backup dort ein.</p></div>`;
+ if(!es.done)x+=`<div class="card"><p class="kick">Selbsterkundung · Tag ${es.i+1} von 7</p><h2>${EXPLORE[es.i].t}</h2>${es.open?`<button class="btn" data-act="go" data-arg="erkunden">Heute erkunden</button>`:`<p class="soft">Der nächste Tag öffnet sich morgen. Lass das Bisherige wirken.</p>`}</div>`;
+ if(mi<MODS.length)x+=`<div class="card"><p class="kick">Kurs · Modul ${mi+1} von ${MODS.length}</p><h2>${MODS[mi].t}</h2><div class="prog"><i style="width:${mi/MODS.length*100}%"></i></div><button class="btn" data-act="mod" data-arg="${MODS[mi].id}">${S.mods[MODS[mi].id]?'Weitermachen':'Starten'}</button></div>`;
+ else x+=`<div class="card sun"><h2>Alle Module abgeschlossen</h2><p>Du kannst jedes Modul jederzeit wiederholen.</p></div>`;
+ if(S.nc){const n=Math.floor((new Date(dkey())-new Date(S.nc))/864e5);x+=`<div class="card"><p class="kick">Kontaktpause</p><div class="row between"><div><span class="big">${n}</span> <span>${n===1?'Tag':'Tage'}</span></div><div class="row"><button class="btn ghost" data-act="ncReset">Neu starten</button><button class="btn ghost" data-act="ncEnd">Beenden</button></div></div><p class="soft" style="margin-top:8px">Rückfälle passieren. Jeder Neustart zählt.</p></div>`}
+ if(p.sunSentences.length)x+=`<div class="card sun"><p class="kick">Dein Sonnenkind-Satz</p><p style="font:600 20px Outfit,sans-serif;margin:0">${esc(p.sunSentences[p.sunSentences.length-1])}</p></div>`;
+ x+=`<h2 style="margin-top:22px">Schreiben</h2><div class="grid2"><button class="tile" data-act="write" data-arg="gefuehl"><b>Gefühls-Tagebuch</b><span class="soft">Auslöser, Gedanke, was half</span></button><button class="tile" data-act="write" data-arg="brief"><b>Brief an mein inneres Kind</b><span class="soft">Was es heute hören darf</span></button><button class="tile" data-act="write" data-arg="frei"><b>Freies Schreiben</b><span class="soft">Alles, was raus will</span></button></div>`;
+ const rec=S.journal.slice(-3).reverse();
+ if(rec.length)x+=`<h2 style="margin-top:22px">Zuletzt</h2><div class="card">${rec.map(entryHtml).join('')}</div>`;
+ return x}
+function impulse(){const tk=dkey(),seed=[...tk].reduce((a,c)=>a+c.charCodeAt(0),0),l=S.checks.filter(c=>c.day===tk).pop();if(l&&(l.stress>=8||l.mood<=3))return GENTLE[seed%GENTLE.length];const mi=curModIdx(),pool=mi<MODS.length?[MODS[mi].imp,MODS[mi].imp,...GENERAL]:GENERAL;return pool[seed%pool.length]}
+function entryHtml(e){return `<details class="entry"><summary>${esc(e.title)} <span class="soft" style="font-weight:400;margin-left:8px">${fmtDT(e.ts)}</span></summary>${(e.fields||[]).filter(f=>f[1]!==''&&f[1]!=null).map(([k,v])=>`<div class="kv"><b>${esc(k)}</b>${nl(v)}</div>`).join('')}</details>`}
+
+function checkinView(){const h=new Date().getHours();return `<h1>Check-in</h1>${chips('part',['morgens','abends'],[h<14?'morgens':'abends'],true)}${rng('c_mood','Stimmung',1,10,5,'sehr schlecht','sehr gut')}${rng('c_stress','Belastung',0,10,4,'keine','extrem')}${rng('c_energy','Energie',1,10,5,'leer','voller Energie')}${rng('c_sleep','Schlaf letzte Nacht',1,10,5,'sehr schlecht','sehr gut')}<p class="f">Was fühlst du?</p>${chips('c_feel',FEEL)}<p class="f">Wo spürst du es im Körper?</p>${chips('c_body',BODY)}${area('c_note','Notiz (optional)')}<div class="row" style="margin-top:20px"><button class="btn ghost" data-act="go" data-arg="heute">Abbrechen</button><button class="btn" data-act="saveCheck">Speichern</button></div>`}
+
+function writeView(){const k=cur.write,p=S.profile;let x;
+ if(k==='gefuehl')x=`<h1>Gefühls-Tagebuch</h1>${area('w_sit','Was ist passiert? (Auslöser)')}<p class="f">Was hast du gefühlt?</p>${chips('w_feel',FEEL)}${rng('w_int','Wie stark?',0,10,5,'kaum','sehr stark')}<p class="f">Wo im Körper?</p>${chips('w_body',BODY)}${area('w_th','Welcher Gedanke war da?')}${area('w_re','Was hast du getan?')}<p class="f">Was hat geholfen?</p>${chips('w_help',HELP)}`;
+ else if(k==='brief')x=`<h1>Brief an mein inneres Kind</h1><p class="soft">Stell dir dich selbst als Kind vor. Was hat es damals gebraucht? Was möchtest du ihm heute als Erwachsener sagen?</p>${area('w_text','Liebes kleines Ich,','','style="min-height:240px"')}`;
+ else x=`<h1>Freies Schreiben</h1><label class="f" for="w_title">Überschrift (optional)</label><input type="text" id="w_title">${area('w_text','Was möchte raus?','','style="min-height:240px"')}`;
+ return x+`<div class="row" style="margin-top:20px"><button class="btn ghost" data-act="go" data-arg="heute">Abbrechen</button><button class="btn" data-act="saveWrite">Speichern</button></div>`}
+
+function exploreView(){const es=exploreState();if(es.done||!es.open)return homeView();const d=EXPLORE[es.i],p=S.profile;
+ let x=`<p class="steps">Selbsterkundung · Tag ${es.i+1} von 7</p><h1>${d.t}</h1><p>${d.p}</p>`;
+ if(d.att)x+=attHtml();else x+=d.f.map(f=>f.type==='chips'?chips('x_'+f.k,f.opts,p[f.k]||[]):area('x_'+f.k,f.l,p[f.k])).join('');
+ return x+`<div class="row" style="margin-top:20px"><button class="btn ghost" data-act="go" data-arg="heute">Später</button><button class="btn" data-act="saveExplore">Speichern</button></div>`}
+
+function courseView(){const n=MODS.filter(m=>done(m.id)).length;return `<h1>Dein Kursprogramm</h1><p>12 Module, jedes mit Wissen, Reflexion, Übung und Wochenaufgabe. Empfehlung: etwa ein Modul pro Woche, damit sich Neues setzen kann.</p><div class="prog"><i style="width:${n/MODS.length*100}%"></i></div><p class="soft">${n} von ${MODS.length} abgeschlossen</p>`+MODS.map((m,i)=>{const u=unlocked(i),d=done(m.id);return `<button class="tile" style="margin-bottom:10px" data-act="mod" data-arg="${m.id}" ${u?'':'disabled'}><div class="mod"><span class="num${d?' done':''}">${d?'✓':i+1}</span><div><b>${m.t}</b><span class="soft">${d?'Abgeschlossen':u?(S.mods[m.id]?'Begonnen':'Bereit'):'Wird nach Modul '+i+' freigeschaltet'}</span></div></div></button>`}).join('')}
+
+function modView(){const m=MODS.find(x=>x.id===cur.mod);if(!m)return courseView();const i=MODS.indexOf(m);const st=S.mods[m.id]||(S.mods[m.id]={a:{},task:false,take:'',rate:3,done:false});
+ let x=`<button class="btn ghost" data-act="go" data-arg="kurs">‹ Alle Module</button><p class="kick" style="margin-top:16px">Modul ${i+1} von ${MODS.length}</p><h1>${m.t}</h1>`;
+ x+=`<div class="card edu"><div class="row between"><h2>Wissen</h2>${sayBtn('edu')}</div>${m.edu.map(p=>`<p>${p}</p>`).join('')}</div>`;
+ x+=`<div class="card"><h2>Nachdenken</h2>${m.r.map((q,j)=>area('mr_'+j,q,st.a['r'+j],`data-mk="r${j}"`)).join('')}<p class="soft" style="margin-top:8px"><small>Wird automatisch gespeichert.</small></p></div>`;
+ x+=`<div class="card teal"><h2>Übung</h2>`;
+ if(m.x&&m.x.e)x+=`<button class="btn" data-act="ex" data-arg="${m.x.e}">${m.x.l}</button>`;
+ if(m.x&&m.x.w)x+=`<button class="btn" data-act="write" data-arg="${m.x.w}">${m.x.l}</button>`;
+ if(m.pick==='shadow')x+=`<p>Welche Glaubenssätze erkennst du bei dir? Sie werden in dein Profil übernommen.</p>${chips('shadow',BELIEFS,S.profile.shadow)}`;
+ if(m.pick==='attach')x+=S.profile.attach?attResult(S.profile.attach)+`<details><summary>Selbstcheck wiederholen</summary>${attHtml()}<button class="btn" data-act="saveAttach">Speichern</button></details>`:`<p>Kurzer Selbstcheck zu deinem Bindungsstil:</p>${attHtml()}<button class="btn" data-act="saveAttach">Auswerten</button>`;
+ if(m.nc)x+=`<p>Eine Kontaktpause unterstützt die Verarbeitung. Kompass zählt die Tage für dich mit.</p>${S.nc?`<p><b>Läuft seit ${fmtD(new Date(S.nc))}.</b></p>`:`<button class="btn" data-act="ncStart">Kontaktpause starten</button>`} <button class="btn ghost" data-act="write" data-arg="frei">Ungesendeten Brief schreiben</button>`;
+ if(m.plan)x+=`<button class="btn${m.x?' ghost':''}" data-act="toPlan" style="margin-left:${m.x?'6px':'0'}">Notfallplan bearbeiten</button>`;
+ x+=`</div><div class="card"><h2>Wochenaufgabe</h2><p>${m.task}</p><label class="opt"><input type="checkbox" id="m_task" data-mk="task"${st.task?' checked':''}><span>Erledigt</span></label></div>`;
+ x+=`<div class="card sun"><h2>Abschluss</h2>${area('m_take','Was nimmst du aus diesem Modul mit?',st.take,'data-mk="take"')}${rng('m_rate','Wie hilfreich war das Modul?',1,5,st.rate,'kaum','sehr')}${st.done?`<p style="margin-top:14px"><b>Abgeschlossen am ${fmtD(st.doneTs)}.</b></p>`:`<button class="btn wide" style="margin-top:16px" data-act="modDone">Modul abschließen</button>`}</div>`;
+ return x}
+
+function exListView(){const cats=['Akut','Stabilisierung','Gedanken','Herz','Tiefe Arbeit'];const tdHigh=S.checks.some(c=>c.day===dkey()&&c.stress>=8);
+ return `<h1>Übungen</h1><p>Jederzeit nutzbar. Vor und nach jeder Übung schätzt du deine Belastung ein – so siehst du im Verlauf, was dir wirklich hilft.</p>`+cats.map(c=>`<h2 style="margin-top:20px">${c}</h2><div class="grid2">${Object.entries(EX).filter(([,e])=>e.cat===c).map(([id,e])=>{const lock=e.gate&&!done(e.gate);return `<button class="tile" data-act="ex" data-arg="${id}" ${lock?'disabled':''}><b>${e.t}</b><span class="soft">${lock?'Wird nach Modul 2 (Stabilisierung) freigeschaltet':e.deep&&tdHigh?'Heute pausiert – Belastung hoch':e.d}</span></button>`}).join('')}</div>`).join('')}
+
+function exView(){const e=EX[exS.id];if(!e)return exListView();
+ if(e.gate&&!done(e.gate))return `<h1>${e.t}</h1><div class="card sun"><p>Diese Übung geht tief. Sie wird freigeschaltet, sobald du Modul 2 „Stabilisierung & sicherer innerer Ort“ abgeschlossen hast.</p><button class="btn" data-act="mod" data-arg="m2">Zu Modul 2</button></div>`;
+ const back=`<button class="btn ghost" data-act="go" data-arg="uebungen">‹ Übungen</button>`;
+ if(exS.i===-1)return `${back}<h1 style="margin-top:14px">${e.t}</h1><p>${e.d}</p>${rng('ex_before','Wie belastet fühlst du dich gerade?',0,10,5,'gar nicht','extrem')}${(GUIDED[exS.id]||e.custom)&&TTS.ok?`<button class="btn wide" style="margin-top:18px" data-act="exStart" data-arg="g">Mit Sprachführung starten</button><button class="btn ghost wide" style="margin-top:10px" data-act="exStart">Selbst lesen</button><p class="soft" style="margin-top:8px"><small>Mit Sprachführung liest Kompass jeden Schritt vor und geht nach einer kurzen Stille automatisch weiter. Du kannst unten jederzeit pausieren.</small></p>`:`<button class="btn wide" style="margin-top:18px" data-act="exStart">Beginnen</button>`}`;
+ if(exS.i==='stop')return `<h1>Heute lieber stabilisieren</h1><div class="card sun"><p>Deine Belastung ist gerade hoch. Bei so viel Anspannung ist tiefe Arbeit nicht hilfreich – erst kommt Sicherheit. Das ist kein Scheitern, sondern genau richtig.</p><div class="row"><button class="btn" data-act="exNow" data-arg="atem">Atmen</button><button class="btn ghost" data-act="exNow" data-arg="erdung">Erdung</button></div></div>`;
+ if(e.custom&&exS.i===0)return `${back}<h1 style="margin-top:14px">Atmen</h1>${chips('brp',Object.values(BREATH).map(b=>b.l),[BREATH[brPat].l],true)}${TTS.ok?`<div style="margin-top:8px">${chips('brv',['Ansage mit Stimme'],brVoice?['Ansage mit Stimme']:[])}</div>`:''}<div class="breathwrap"><div class="breath" id="bc"></div></div><p class="blabel" id="bl">Bereit, wenn du es bist</p><p class="soft" style="text-align:center">Runden: <span id="br">0</span></p><div class="row" style="justify-content:center"><button class="btn" data-act="brToggle" id="brb">Start</button><button class="btn ghost" data-act="exFinish">Fertig</button></div>`;
+ const n=e.s?e.s.length:0;
+ if(!e.custom&&exS.i<n){const s=e.s[exS.i],v=exS.d[s.k];let f='';
+  if(s.k){if(s.type==='chips')f=chips('exf',s.opts,v||[]);else if(s.type==='chips1'){const o=[...new Set([...(S.profile.shadow||[]),...(S.profile.shadowOwn?[S.profile.shadowOwn]:[]),...BELIEFS.slice(0,4)])];f=chips('exf',o,v?[v]:[],true)+`<label class="f" for="exf_own">Oder eigener Satz</label><input type="text" id="exf_own" value="${o.includes(v)?'':esc(v||'')}">`}else f=area('exf',s.l||'Deine Notiz',v||'')}
+  return `<p class="steps">${esc(e.t)} · Schritt ${exS.i+1} von ${n}</p><div class="prog"><i style="width:${(exS.i+1)/n*100}%"></i></div><h1 style="margin-top:12px">${s.h}</h1><p style="font-size:18px">${s.p}</p>${exS.guided?'<p class="guide">Sprachführung läuft – es geht automatisch weiter.</p>':sayBtn('step')}${f}<div class="row" style="margin-top:20px"><button class="btn ghost" data-act="exPrev">Zurück</button><button class="btn" data-act="exNext">Weiter</button>${e.deep?`<button class="btn warn" data-act="exNow" data-arg="erdung">Stopp – zurück ins Hier</button>`:''}</div>`}
+ return `<h1>${e.t}</h1><div class="card sun"><p style="font-size:18px;margin:0">${e.end||'Gut gemacht. Spür kurz nach, wie es dir jetzt geht.'}</p>${exS.guided?'':sayBtn('end')}</div>${rng('ex_after','Wie belastet fühlst du dich jetzt?',0,10,exS.before??5,'gar nicht','extrem')}${area('ex_note','Notiz (optional)')}<button class="btn wide" style="margin-top:18px" data-act="exSave">Speichern</button>`}
+
+function testView(){return `<button class="btn ghost" data-act="go" data-arg="verlauf">‹ Verlauf</button><h1 style="margin-top:14px">Fragebögen wiederholen</h1><p class="soft">So siehst du, wie sich dein Befinden über die Wochen verändert.</p>${qHtml('who5')}${qHtml('phq9')}${qHtml('gad7')}<button class="btn wide" data-act="saveTest">Auswerten</button>`}
+let lastTest=null;
+
+function progView(){
+ const days={};S.checks.forEach(c=>{(days[c.day]=days[c.day]||[]).push(c)});
+ const keys=Object.keys(days).sort().slice(-30);
+ let x=`<h1>Dein Verlauf</h1>`;
+ if(lastTest){x+=resultHtml(lastTest);lastTest=null}
+ x+=`<div class="card"><h2>Stimmung & Belastung</h2>${keys.length<2?`<p class="soft">Nach ein paar Check-ins siehst du hier deinen Verlauf.</p>`:`<div class="leg"><span><i style="background:var(--sun)"></i>Stimmung</span><span><i style="background:var(--teal)"></i>Belastung</span></div><div class="fig"><svg id="chart" role="img" aria-label="Verlauf von Stimmung und Belastung"></svg></div>`}</div>`;
+ // Fragebögen
+ const A=S.assess,lastA=A[A.length-1],due=lastA?new Date(lastA.ts+14*864e5):null;
+ x+=`<div class="card"><h2>Fragebögen</h2>`;
+ if(A.length){const f=sc(A[0]),l=sc(lastA);x+=A.slice().reverse().slice(0,6).map(a=>{const r=sc(a);return `<div class="entry"><b>${fmtD(a.ts)}</b><div class="row soft" style="gap:14px"><span>WHO-5: ${r.w}</span><span>PHQ-9: ${r.p}</span><span>GAD-7: ${r.g}</span></div></div>`}).join('');
+  if(A.length>1)x+=`<p style="margin-top:10px"><b>Seit Beginn:</b> Wohlbefinden ${f.w} → ${l.w}, Stimmungsbelastung ${f.p} → ${l.p}, Anspannung ${f.g} → ${l.g}. ${l.w>f.w||l.p<f.p?'Da hat sich etwas bewegt.':''}</p>`}
+ x+=`<p class="soft">${due&&due>new Date()?'Nächste Wiederholung empfohlen ab '+fmtD(due)+'.':'Eine Wiederholung ist jetzt sinnvoll.'}</p><button class="btn" data-act="go" data-arg="test">Fragebögen ausfüllen</button></div>`;
+ // Muster
+ const cnt=(arr)=>{const m={};arr.forEach(v=>m[v]=(m[v]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6)};
+ const bars=(rows,unit='')=>{const mx=Math.max(...rows.map(r=>Math.abs(r[1])),1);return rows.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="bt"><b style="width:${Math.abs(v)/mx*100}%"></b></span><span>${v}${unit}</span></div>`).join('')};
+ const fe=cnt([...S.checks.flatMap(c=>c.feel||[]),...S.journal.flatMap(j=>(j.meta&&j.meta.feel)||[])]);
+ const bo=cnt([...S.checks.flatMap(c=>c.body||[]),...S.journal.flatMap(j=>(j.meta&&j.meta.body)||[])]);
+ const he=cnt(S.journal.flatMap(j=>(j.meta&&j.meta.help)||[]).filter(h=>h!=='Nichts hat geholfen'));
+ const exg={};S.journal.filter(j=>j.meta&&j.meta.before!=null&&j.meta.after!=null).forEach(j=>{(exg[j.title]=exg[j.title]||[]).push(j.meta.before-j.meta.after)});
+ const exr=Object.entries(exg).map(([k,v])=>[k,+avg(v).toFixed(1)]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ x+=`<div class="card"><h2>Deine Muster</h2>${fe.length?`<h3>Häufigste Gefühle</h3>${bars(fe,'×')}`:'<p class="soft">Sobald du Check-ins und Tagebucheinträge machst, erkennt Kompass hier deine Muster.</p>'}${bo.length?`<h3 style="margin-top:16px">Wo du es im Körper spürst</h3>${bars(bo,'×')}`:''}${he.length?`<h3 style="margin-top:16px">Was dir geholfen hat</h3>${bars(he,'×')}`:''}${exr.length?`<h3 style="margin-top:16px">Welche Übungen deine Belastung senken</h3><p class="soft"><small>Um wie viele Punkte deine Belastung im Schnitt gesunken ist</small></p>${bars(exr,' P.')}`:''}</div>`;
+ // Woche
+ const w=wk(),pw=wk(new Date(Date.now()-7*864e5));
+ const inW=(ts,k)=>wk(new Date(ts))===k;
+ const mW=avg(S.checks.filter(c=>inW(c.ts,w)).map(c=>c.mood)),mP=avg(S.checks.filter(c=>inW(c.ts,pw)).map(c=>c.mood));
+ const wr=S.weekly[w]||{};
+ x+=`<div class="card sun"><h2>Wochenrückblick</h2><div class="row" style="gap:22px"><div><span class="big">${S.checks.filter(c=>inW(c.ts,w)).length}</span><br><small>Check-ins</small></div><div><span class="big">${S.journal.filter(j=>inW(j.ts,w)).length}</span><br><small>Einträge & Übungen</small></div><div><span class="big">${mW!=null?mW.toFixed(1):'–'}</span><br><small>Ø Stimmung${mP!=null&&mW!=null?` (Vorwoche ${mP.toFixed(1)})`:''}</small></div></div>${area('wk_win','Was ist dir diese Woche gelungen?',wr.win)}${area('wk_hard','Was war schwer?',wr.hard)}${area('wk_next','Dein nächster kleiner Schritt',wr.next)}<button class="btn" style="margin-top:14px" data-act="saveWeek">Rückblick speichern</button></div>`;
+ // Meilensteine
+ const ms=[['Kennenlernen abgeschlossen',S.onb],['Erster Check-in',S.checks.length>=1],['7 Check-ins',S.checks.length>=7],['30 Check-ins',S.checks.length>=30],['Selbsterkundung abgeschlossen',exploreState().done],['Erste Übung',S.journal.some(j=>j.kind==='uebung')],['Sicherer Ort gefunden',!!S.profile.safePlace],['Erster Sonnenkind-Satz',S.profile.sunSentences.length>0],['Fragebögen wiederholt',S.assess.length>1],...MODS.map((m,i)=>['Modul '+(i+1),done(m.id)])];
+ x+=`<div class="card"><h2>Meilensteine</h2>${ms.map(([l,o])=>`<span class="badge${o?'':' off'}">${o?'✓ ':''}${l}</span>`).join('')}</div>`;
+ x+=`<div class="card"><h2>Alle Einträge</h2>${S.journal.length?S.journal.slice().reverse().slice(0,40).map(entryHtml).join(''):'<p class="soft">Noch keine Einträge.</p>'}</div>`;
+ return x}
+function drawChart(){const s=$('#chart');if(!s)return;const days={};S.checks.forEach(c=>{(days[c.day]=days[c.day]||[]).push(c)});const keys=Object.keys(days).sort().slice(-30);
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight,l=28,r=10,t=10,b=26;if(!W)return;const X=i=>l+(keys.length<2?0:i*(W-l-r)/(keys.length-1)),Y=v=>t+(10-v)*(H-t-b)/10;
+  const line=(f,c)=>{const pts=keys.map((k,i)=>[X(i),Y(avg(days[k].map(f)))]);return `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${c}"/>`).join('')};
+  const grid=[0,5,10].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" style="fill:var(--soft)">${v}</text>`).join('');
+  const lab=k=>new Date(k).toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+  s.innerHTML=grid+`<text x="${l}" y="${H-6}" font-size="12" style="fill:var(--soft)">${lab(keys[0])}</text><text x="${W-r}" y="${H-6}" font-size="12" text-anchor="end" style="fill:var(--soft)">${lab(keys[keys.length-1])}</text>`+line(c=>c.stress,'var(--teal)')+line(c=>c.mood,'var(--sun)')};
+ const ro=new ResizeObserver(draw);ro.observe(s);draw()}
+
+function meView(){const p=S.profile,pl=S.plan;
+ const txt=(k,l)=>area('p_'+k,l,p[k]);
+ let x=`<h1>Ich</h1><p>Dein Profil wächst mit jeder Übung. Du kannst alles jederzeit ändern.</p>`;
+ x+=`<div class="card"><h2>Mein Profil</h2><label class="f" for="p_name">Name</label><input type="text" id="p_name" value="${esc(p.name)}">${txt('situation','Lebenssituation')}${txt('reason','Was mich herführt')}${txt('goals','Meine Ziele')}${txt('themes','Was mich gerade bewegt')}${txt('themesLong','Langfristige Themen')}<p class="f">Wiederkehrende Gefühle</p>${chips('p_feelings',FEEL,p.feelings)}${txt('feelingsWhen','Wann sie auftauchen')}<p class="f">Körpersignale</p>${chips('p_body',BODY,p.body)}${txt('bodyHow','Wie sie sich anfühlen')}${txt('patterns','Beziehungsmuster')}${txt('patternsReact','Wie ich bei Zurückweisung reagiere')}${txt('wishes','Was ich mir von Beziehungen wünsche')}<p class="f">Schattenkind-Sätze</p>${chips('p_shadow',[...new Set([...BELIEFS,...p.shadow])],p.shadow)}${txt('shadowOwn','Eigener Satz')}${area('p_sun','Sonnenkind-Sätze (einer pro Zeile)',p.sunSentences.join('\n'))}${txt('strengths','Meine Stärken')}${txt('resources','Meine Kraftquellen')}${txt('proud','Worauf ich stolz bin')}${txt('safePlace','Mein sicherer Ort')}<button class="btn" style="margin-top:16px" data-act="saveProfile">Profil speichern</button></div>`;
+ if(p.attach)x+=attResult(p.attach);
+ x+=`<div class="card teal" id="plan"><h2>Mein Notfallplan</h2><p class="soft">In guten Zeiten geschrieben, für schwere Zeiten. Er erscheint auch hinter der SOS-Taste.</p>${area('n_warn','Meine Frühwarnzeichen',pl.warn)}${area('n_helps','Was mir hilft (meine Skills)',pl.helps)}${area('n_people','Menschen, die ich anrufen kann (Name und Nummer)',pl.people)}${area('n_reasons','Wofür es sich lohnt – was mich hält',pl.reasons)}${area('n_pros','Professionelle Hilfe (Hausarzt, Therapeutin …)',pl.pros)}<button class="btn" style="margin-top:16px" data-act="savePlan">Notfallplan speichern</button></div>`;
+ x+=`<div class="card"><h2>Krisennummern</h2>${chips('country2',['Deutschland','Australien','Beide'],[{DE:'Deutschland',AU:'Australien',beide:'Beide'}[S.country]],true)}<div style="margin-top:8px">${crisisHtml()}</div></div>`;
+ x+=`<div class="card"><h2>Für deine Therapeutin / deinen Therapeuten</h2><p>Erstellt eine Zusammenfassung deines Profils, deiner Werte und Einträge zum Kopieren – z. B. für ein Erstgespräch.</p><button class="btn" data-act="mkSummary">Zusammenfassung erstellen</button><div id="sumBox"></div></div>`;
+ x+=`<div class="card" id="backup"><h2>Daten & Backup</h2><p class="soft">Alles ist nur auf diesem Gerät gespeichert. Auf einem anderen Gerät oder nach dem Löschen ist es nicht da. Sichere es regelmäßig, z. B. in der Dateien-App oder in deinen Notizen.</p>${S.lastBackup?`<p><b>Letztes Backup: ${fmtD(S.lastBackup)}</b></p>`:''}<div class="row"><button class="btn" data-act="saveFile">Als Datei sichern</button><button class="btn ghost" data-act="mkBackup">Backup als Text</button></div><div id="bkBox"></div><h3 style="margin-top:18px">Backup einspielen</h3><input type="file" id="imFile" accept=".json,.txt,application/json"><label class="f" for="imText">Oder Backup-Text einfügen</label><textarea id="imText"></textarea><button class="btn ghost" style="margin-top:10px" data-act="doImport">Einspielen</button><h3 style="margin-top:18px">Alles löschen</h3><div id="delBox"><button class="btn ghost" data-act="askDel">Alle Daten löschen …</button></div></div>`;
+ x+=`<p class="soft"><small>Kompass ist ein Selbsthilfe-Begleiter auf Grundlage von KVT, Schematherapie, Bindungsforschung, ACT, CFT und DBT. Er ist kein Medizinprodukt, stellt keine Diagnosen und ersetzt keine Psychotherapie. Fragebögen: WHO-5, PHQ-9, GAD-7.</small></p>`;
+ return x}
+function summary(){const p=S.profile,L=[];const a=S.assess,f=a[0],l=a[a.length-1];
+ L.push('KOMPASS – Zusammenfassung'+(p.name?' für '+p.name:''),'Erstellt am '+new Date().toLocaleDateString('de-DE'),'');
+ [['Lebenssituation',p.situation],['Anliegen',p.reason],['Ziele',p.goals],['Aktuelle Themen',p.themes],['Langfristige Themen',p.themesLong],['Wiederkehrende Gefühle',p.feelings.join(', ')],['Wann',p.feelingsWhen],['Körpersignale',p.body.join(', ')+(p.bodyHow?' – '+p.bodyHow:'')],['Beziehungsmuster',p.patterns],['Reaktion auf Zurückweisung',p.patternsReact],['Bindungs-Selbstcheck',p.attach?`${p.attach.label} (Angst ${p.attach.a}, Vermeidung ${p.attach.v})`:''],['Glaubenssätze',p.shadow.concat(p.shadowOwn?[p.shadowOwn]:[]).join('; ')],['Stärken',p.strengths],['Ressourcen',p.resources]].forEach(([k,v])=>{if(v)L.push(k+': '+v)});
+ if(f){L.push('','FRAGEBÖGEN');a.forEach(x=>{const r=sc(x);L.push(`${new Date(x.ts).toLocaleDateString('de-DE')}: WHO-5 ${r.w}/100, PHQ-9 ${r.p}/27, GAD-7 ${r.g}/21${r.i9>0?' (PHQ-9 Item 9 positiv)':''}`)})}
+ const rc=S.checks.filter(c=>c.ts>Date.now()-14*864e5);if(rc.length)L.push('','LETZTE 14 TAGE',`${rc.length} Check-ins, Ø Stimmung ${avg(rc.map(c=>c.mood)).toFixed(1)}/10, Ø Belastung ${avg(rc.map(c=>c.stress)).toFixed(1)}/10`);
+ L.push('','KURS: '+MODS.filter(m=>done(m.id)).map(m=>m.t).join(', ')||'–');
+ const js=S.journal.slice(-10);if(js.length){L.push('','LETZTE EINTRÄGE');js.forEach(j=>{L.push('– '+j.title+' ('+new Date(j.ts).toLocaleDateString('de-DE')+')');(j.fields||[]).forEach(([k,v])=>{if(v!==''&&v!=null)L.push('   '+k+': '+v)})})}
+ return L.join('\n')}
+function copyBox(id,text,label){$('#'+id).innerHTML=`<textarea id="${id}_t" style="min-height:200px;margin-top:12px" readonly>${esc(text)}</textarea><button class="btn" style="margin-top:8px" data-act="copy" data-arg="${id}_t">${label}</button>`}
+
+/* ---------- Vorlesen ---------- */
+const TTS={ok:'speechSynthesis' in window,voice:null,hold:false,pend:null,id:0};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const sayBtn=k=>TTS.ok?`<button class="say" data-act="say" data-arg="${k}">${SPK}Vorlesen</button>`:'';
+const GUIDED={ort:20,scan:22,erdung:14,mitgefuehl:16};
+function pickVoice(){if(!TTS.ok)return;const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));TTS.voice=vs.find(v=>/premium|enhanced|erweitert/i.test(v.name))||vs.find(v=>v.lang==='de-DE')||vs[0]||null}
+if(TTS.ok){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function showPlayer(t){$('#plT').textContent=t;$('#plP').textContent='Pause';const p=$('#player');p.classList.add('on');p.classList.toggle('nonav',!S.onb)}
+function hidePlayer(){$('#player').classList.remove('on')}
+function utter(t,rate){const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(TTS.voice)u.voice=TTS.voice;u.rate=rate||.85;return u}
+function speak(parts,onEnd,label){if(!TTS.ok){toast('Vorlesen wird hier nicht unterstützt.');return}stopSpeak(true);const id=++TTS.id;showPlayer(label||'Vorlesen …');let i=0;
+ const next=()=>{if(id!==TTS.id)return;if(i>=parts.length){if(TTS.hold){TTS.pend=onEnd||(()=>{});return}if(onEnd){$('#plT').textContent='Kurze Stille …';onEnd()}else hidePlayer();return}
+  const u=utter(parts[i++]);u.onend=()=>setTimeout(next,700);u.onerror=()=>{if(id===TTS.id)setTimeout(next,100)};speechSynthesis.speak(u)};next()}
+function stopSpeak(keep){TTS.id++;TTS.hold=false;TTS.pend=null;clearTimeout(exS.gT);if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}if(!keep)hidePlayer()}
+function cue(t){if(!TTS.ok)return;try{speechSynthesis.cancel();speechSynthesis.speak(utter(t,.8))}catch(e){}}
+function afterEx(){const e=EX[exS.id];if(e&&e.custom&&exS.guided&&exS.i===0&&!brOn){const b=$('#brb');if(b){b.textContent='Pause';breathStart()}return}if(!e||!exS.guided||!TTS.ok||e.custom)return;const n=e.s.length;
+ if(typeof exS.i==='number'&&exS.i>=0&&exS.i<n){const s=e.s[exS.i];speak([s.h,s.p],()=>{exS.gT=setTimeout(()=>{if(TTS.hold)return;grab();exS.i++;render()},(GUIDED[exS.id]||15)*1000)},'Sprachführung · Schritt '+(exS.i+1)+' von '+n)}
+ else if(exS.i===n)speak([e.end||''],null,'Sprachführung')}
+function convoText(inc,topic){const p=S.profile,L=[],has=k=>inc.includes(k),j=a=>a.filter(Boolean).join(', ');
+ L.push(`Hallo Claude, ich bin ${p.name||'ich'}. Ich arbeite mit meiner Selbsthilfe-App „Kompass“ an mir und möchte jetzt mit dir im Sprachmodus sprechen. Hier ist mein aktueller Stand – bitte nutze ihn als Hintergrund, ohne ihn mir vorzulesen.`);
+ let hdr=null;const sec=h=>{hdr=h};const add=(k,v)=>{if(v&&String(v).trim()){if(hdr){L.push('',hdr);hdr=null}L.push(`- ${k}: ${v}`)}};
+ if(has('Profil')){sec('ÜBER MICH');add('Lebenssituation',p.situation);add('Was mich herführt',p.reason);add('Meine Ziele',p.goals);add('Was mich gerade bewegt',p.themes);add('Langfristige Themen',p.themesLong);add('Meine Stärken',p.strengths);add('Kraftquellen',p.resources);add('Mein sicherer innerer Ort',p.safePlace);add('Meine Sonnenkind-Sätze',p.sunSentences.join(' / '))}
+ if(has('Gefühle & Muster')){sec('GEFÜHLE & MUSTER');add('Wiederkehrende Gefühle',j(p.feelings));add('Wann sie auftauchen',p.feelingsWhen);add('Körpersignale',j(p.body)+(p.bodyHow?' – '+p.bodyHow:''));
+  const rc=S.checks.filter(c=>c.ts>Date.now()-7*864e5);if(rc.length){add('Letzte 7 Tage',`${rc.length} Check-ins, Stimmung im Schnitt ${avg(rc.map(c=>c.mood)).toFixed(1)}/10, Belastung im Schnitt ${avg(rc.map(c=>c.stress)).toFixed(1)}/10`);const lc=rc[rc.length-1];add('Letzter Check-in',`Stimmung ${lc.mood}/10, Belastung ${lc.stress}/10${lc.feel.length?', Gefühle: '+lc.feel.join(', '):''}${lc.body.length?', Körper: '+lc.body.join(', '):''}`)}
+  const m={};S.journal.forEach(x=>((x.meta&&x.meta.help)||[]).forEach(h=>{if(h!=='Nichts hat geholfen')m[h]=(m[h]||0)+1}));const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);add('Was mir bisher hilft',j(top))}
+ if(has('Beziehung & Prägungen')){sec('BEZIEHUNG & PRÄGUNGEN');add('Beziehungsmuster',p.patterns);add('Wie ich bei Zurückweisung reagiere',p.patternsReact);add('Was ich mir wünsche',p.wishes);if(p.attach)add('Bindungs-Selbstcheck',p.attach.label);add('Meine alten Glaubenssätze (Schattenkind)',j(p.shadow.concat(p.shadowOwn?[p.shadowOwn]:[])))}
+ if(has('Kursstand')){const mi=curModIdx();sec('KURSSTAND');add('Abgeschlossene Module',j(MODS.filter(x=>done(x.id)).map(x=>x.t))||'noch keins');if(mi<MODS.length)add('Aktuelles Modul',MODS[mi].t);const tk=MODS.filter(x=>done(x.id)&&S.mods[x.id].take).slice(-2).map(x=>`${x.t}: ${S.mods[x.id].take}`);add('Was ich zuletzt mitgenommen habe',tk.join(' | '))}
+ if(has('Notfallplan')){sec('MEIN NOTFALLPLAN');add('Frühwarnzeichen',S.plan.warn);add('Was mir hilft',S.plan.helps)}
+ L.push('','SO WÜNSCHE ICH MIR DAS GESPRÄCH','- Sprich warm, ruhig und in kurzen Sätzen – wir sprechen, wir schreiben nicht.','- Stell immer nur eine Frage und lass mir Zeit. Ich brauche manchmal länger und mache Pausen.','- Arbeite traumasensibel: Geh nur so tief in Erinnerungen, wie ich stabil bin. Frag zwischendurch, wie belastet ich mich gerade fühle (0 bis 10).','- Wenn meine Belastung bei 7 oder höher liegt: erst stabilisieren (Atmen, Erdung, mein sicherer Ort), keine Vertiefung.','- Nutze Ansätze aus KVT, Schematherapie (Schattenkind und Sonnenkind), Bindungstheorie, ACT und Selbstmitgefühl – aber ohne Fachsprache.','- Sei ehrlich mit mir, auch wenn du etwas anders siehst.','- Wenn ich von Suizidgedanken oder davon spreche, mir etwas anzutun, nimm das ernst und erinnere mich an Hilfe: '+(S.country==='AU'?'Lifeline 13 11 14, Notruf 000':S.country==='DE'?'Telefonseelsorge 0800 111 0 111, Notruf 112':'Telefonseelsorge 0800 111 0 111 (DE), Lifeline 13 11 14 (AU), Notruf 112 / 000')+'.','- Fass am Ende in drei Sätzen zusammen, was ich mitnehmen kann, damit ich es in Kompass festhalte.');
+ L.push('',topic?'Worüber ich heute sprechen möchte: '+topic:'Frag mich zu Beginn, wie es mir gerade geht und worüber ich sprechen möchte.');
+ return L.join('\n')}
+function convoView(){const inc=['Profil','Gefühle & Muster','Beziehung & Prägungen','Kursstand','Notfallplan'];
+ return `<button class="btn ghost" data-act="go" data-arg="heute">‹ Heute</button><h1 style="margin-top:14px">Gespräch mit Claude</h1><p>Kompass erstellt dir einen Einstiegstext. Damit kennt Claude deinen Stand und weiß, wie du begleitet werden möchtest.</p><div class="card">${area('g_topic','Worüber möchtest du heute sprechen? (optional)')}<p class="f">Was soll Claude über dich wissen?</p>${chips('g_inc',inc,inc)}<button class="btn wide" style="margin-top:16px" data-act="mkConvo">Einstiegstext erstellen</button><div id="gBox"></div></div><div class="card teal"><h2>So geht's</h2><ol class="how"><li>Text erstellen und auf „Text kopieren“ tippen.</li><li>Die Claude-App öffnen, einen neuen Chat starten, den Text einfügen und senden.</li><li>Dann den Sprachmodus starten (das Symbol rechts neben dem Eingabefeld) und einfach losreden.</li><li>Nach dem Gespräch hierher zurückkommen und festhalten, was du mitnimmst.</li></ol><a class="btn ghost" style="margin-top:10px" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen</a></div><div class="card sun"><h2>Nach dem Gespräch</h2>${area('g_take','Was ich aus dem Gespräch mitnehme')}${rng('g_after','Wie belastet fühlst du dich jetzt?',0,10,4,'gar nicht','extrem')}<button class="btn" style="margin-top:14px" data-act="saveConvo">Im Verlauf speichern</button></div>`}
+function shareFile(name,text){try{const f=new File([text],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).then(()=>{S.lastBackup=Date.now();save();toast('Backup gesichert.')}).catch(()=>{});return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();S.lastBackup=Date.now();save()}catch(e){toast('Speichern als Datei geht hier nicht – nutze „Backup kopieren“.')}}
+
+/* ---------- Router ---------- */
+const NAVMAP={gespraech:'heute',heute:'heute',checkin:'heute',schreiben:'heute',erkunden:'heute',kurs:'kurs',modul:'kurs',uebungen:'uebungen',uebung:'uebungen',verlauf:'verlauf',test:'verlauf',ich:'ich'};
+function render(){breathStop();stopSpeak();const v=$('#view');
+ if(!S.onb){v.innerHTML=onbView();$('#nav').style.display='none';window.scrollTo(0,0);return}
+ $('#nav').style.display='';
+ let r=(location.hash||'#heute').slice(1);if(!NAVMAP[r])r='heute';
+ const map={heute:homeView,kurs:courseView,modul:modView,uebungen:exListView,uebung:exView,verlauf:progView,ich:meView,checkin:checkinView,schreiben:writeView,erkunden:exploreView,test:testView,gespraech:convoView};
+ v.innerHTML=map[r]();
+ document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.n===NAVMAP[r])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(r==='verlauf')drawChart();
+ if(r==='uebung')setTimeout(afterEx,50);
+ if(jumpTo){const t=document.getElementById(jumpTo);jumpTo=null;if(t){t.scrollIntoView();return}}
+ window.scrollTo(0,0)}
+function route(){return (location.hash||'#heute').slice(1)}
+function go(r){if(location.hash==='#'+r)render();else location.hash=r}
+window.addEventListener('hashchange',render);
+
+/* ---------- Atmen ---------- */
+function breathStart(){const pat=BREATH[brPat].p;let i=0,rounds=0;brOn=true;const el=$('#bc'),lb=$('#bl');if(!el)return;
+ const step=()=>{if(!brOn||!document.getElementById('bc'))return;const [n,sec,scl]=pat[i];lb.textContent=n;if(brVoice)cue(n);el.style.transitionDuration=sec+'s';el.style.transform=`scale(${scl})`;brT=setTimeout(()=>{i=(i+1)%pat.length;if(i===0){rounds++;const r=$('#br');if(r)r.textContent=rounds}step()},sec*1000)};step()}
+function breathStop(){brOn=false;clearTimeout(brT);brT=null}
+
+/* ---------- Aktionen ---------- */
+const ACT={
+ go:a=>go(a),
+ sos:()=>{const pl=S.plan;const items=[['Frühwarnzeichen',pl.warn],['Was mir hilft',pl.helps],['Menschen, die ich anrufen kann',pl.people],['Was mich hält',pl.reasons],['Professionelle Hilfe',pl.pros]].filter(x=>x[1]);
+  $('#sosPlan').innerHTML=(items.length?items.map(([k,v])=>`<div class="kv"><b>${k}</b>${nl(v)}</div>`).join(''):`<p>Du hast noch keinen Notfallplan. Schreib ihn, wenn es dir besser geht – unter „Ich“.</p>`)+(S.profile.safePlace?`<div class="kv"><b>Mein sicherer Ort</b>${esc(S.profile.safePlace)}</div>`:'')+(S.profile.sunSentences.length?`<div class="kv"><b>Mein Sonnenkind-Satz</b>${esc(S.profile.sunSentences[S.profile.sunSentences.length-1])}</div>`:'');
+  $('#sosNums').innerHTML=crisisHtml();$('#sos').classList.add('on');document.body.style.overflow='hidden'},
+ sosClose:()=>{$('#sos').classList.remove('on');document.body.style.overflow=''},
+ obNext:()=>{
+  if(ob===1){S.profile.name=val('o_name');const c=readChips('country')[0];S.country={Deutschland:'DE',Australien:'AU',Beide:'beide'}[c]||'beide'}
+  if(ob===2){S.profile.situation=val('o_sit');S.profile.reason=val('o_rea');S.profile.goals=val('o_goal')}
+  if(ob>=3&&ob<=5){const id=['who5','phq9','gad7'][ob-3],a=qRead(id);if(!a){toast('Bitte beantworte alle Fragen.');return}obA[id]=a;if(ob===5){S.assess.push({ts:Date.now(),who5:obA.who5,phq9:obA.phq9,gad7:obA.gad7})}}
+  save();ob++;render()},
+ obBack:()=>{if(ob==='import')ob=0;else if(ob>0)ob--;render()},
+ obImport:()=>{ob='import';render()},
+ obFinish:()=>{S.onb=true;save();location.hash='heute';render()},
+ saveCheck:()=>{const c={id:uid(),ts:Date.now(),day:dkey(),part:readChips('part')[0]||'morgens',mood:num('c_mood'),stress:num('c_stress'),energy:num('c_energy'),sleep:num('c_sleep'),feel:readChips('c_feel'),body:readChips('c_body'),note:val('c_note')};S.checks.push(c);save();toast(c.stress>=8?'Gespeichert. Heute steht Stabilisierung im Vordergrund.':'Check-in gespeichert.');go('heute')},
+ write:a=>{cur.write=a;go('schreiben')},
+ saveWrite:()=>{const k=cur.write;let e;
+  if(k==='gefuehl'){const feel=readChips('w_feel'),body=readChips('w_body'),help=readChips('w_help');e={title:'Gefühls-Tagebuch',fields:[['Auslöser',val('w_sit')],['Gefühl',feel.join(', ')],['Stärke',num('w_int')+'/10'],['Körper',body.join(', ')],['Gedanke',val('w_th')],['Reaktion',val('w_re')],['Was half',help.join(', ')]],meta:{feel,body,help}}}
+  else if(k==='brief'){if(!val('w_text')){toast('Der Brief ist noch leer.');return}e={title:'Brief an mein inneres Kind',fields:[['Brief',val('w_text')]]}}
+  else{if(!val('w_text')){toast('Noch nichts geschrieben.');return}e={title:val('w_title')||'Freies Schreiben',fields:[['Text',val('w_text')]]}}
+  S.journal.push(Object.assign({id:uid(),ts:Date.now(),kind:k},e));save();toast('Gespeichert.');go('heute')},
+ saveExplore:()=>{const es=exploreState(),d=EXPLORE[es.i],rec={day:dkey()};
+  if(d.att){const r=attRead();if(!r){toast('Bitte beantworte alle Aussagen.');return}S.profile.attach=r;rec.att=r}
+  else d.f.forEach(f=>{const v=f.type==='chips'?readChips('x_'+f.k):val('x_'+f.k);S.profile[f.k]=v;rec[f.k]=v});
+  S.explore[es.i]=rec;save();
+  if(d.att){$('#view').innerHTML=`<h1>Dein Ergebnis</h1>${attResult(S.profile.attach)}<p>Im Kursmodul 6 schauen wir uns an, was das für deine Beziehungen bedeutet.</p><button class="btn" data-act="go" data-arg="heute">Fertig</button>`;window.scrollTo(0,0);return}
+  toast(es.i===6?'Selbsterkundung abgeschlossen. Dein Profil ist gewachsen.':'Gespeichert. Morgen geht es weiter.');go('heute')},
+ mod:a=>{cur.mod=a;go('modul')},
+ saveAttach:()=>{const r=attRead();if(!r){toast('Bitte beantworte alle Aussagen.');return}S.profile.attach=r;save();render()},
+ modDone:()=>{const st=S.mods[cur.mod];st.take=val('m_take');st.rate=num('m_rate');st.done=true;st.doneTs=Date.now();save();const i=MODS.findIndex(m=>m.id===cur.mod);toast(i===1?'Modul abgeschlossen. Die Gefühlsbrücke ist jetzt freigeschaltet.':'Modul abgeschlossen. Gut gemacht.');go('kurs')},
+ ncStart:()=>{S.nc=dkey();save();render()},ncReset:()=>{S.nc=dkey();save();toast('Neu gestartet. Sei freundlich zu dir.');render()},ncEnd:()=>{S.nc=null;save();render()},
+ toPlan:()=>{jumpTo='plan';go('ich')},
+ ex:a=>{exS={id:a,i:-1,d:{},before:null,guided:false,gT:null};go('uebung')},
+ exNow:a=>{ACT.sosClose();exS={id:a,i:0,d:{},before:null,guided:false,gT:null};go('uebung')},
+ exStart:(a)=>{const e=EX[exS.id];exS.before=num('ex_before');exS.guided=a==='g';if(e.custom)brVoice=exS.guided||brVoice;if(e.deep&&exS.before>=7){exS.i='stop';render();return}exS.i=0;render()},
+ exNext:()=>{grab();exS.i++;render()},exPrev:()=>{grab();if(exS.i>0)exS.i--;else exS.i=-1;render()},
+ exFinish:()=>{breathStop();exS.i=1;render()},
+ brToggle:()=>{const b=$('#brb');if(brOn){breathStop();b.textContent='Start';$('#bl').textContent='Pausiert'}else{b.textContent='Pause';breathStart()}},
+ exSave:()=>{const e=EX[exS.id],after=num('ex_after'),d=exS.d;const fields=Object.entries(d).filter(([,v])=>v&&(v.length||v)).map(([k,v])=>[LABELS[k]||k,Array.isArray(v)?v.join(', '):v]);if(exS.before!=null)fields.push(['Belastung',`${exS.before} → ${after}`]);if(val('ex_note'))fields.push(['Notiz',val('ex_note')]);
+  e.onSave&&e.onSave(d);S.journal.push({id:uid(),ts:Date.now(),kind:'uebung',title:e.t,fields,meta:{ex:exS.id,before:exS.before,after}});save();toast('Übung gespeichert.');go(cur.mod&&MODS.find(m=>m.id===cur.mod)&&!done(cur.mod)?'modul':'uebungen')},
+ saveTest:()=>{const a={ts:Date.now()};for(const id of ['who5','phq9','gad7']){const r=qRead(id);if(!r){toast('Bitte beantworte alle Fragen.');return}a[id]=r}S.assess.push(a);save();lastTest=a;go('verlauf')},
+ saveWeek:()=>{S.weekly[wk()]={win:val('wk_win'),hard:val('wk_hard'),next:val('wk_next')};save();toast('Wochenrückblick gespeichert.')},
+ saveProfile:()=>{const p=S.profile;p.name=val('p_name');['situation','reason','goals','themes','themesLong','feelingsWhen','bodyHow','patterns','patternsReact','wishes','shadowOwn','strengths','resources','proud','safePlace'].forEach(k=>p[k]=val('p_'+k));p.feelings=readChips('p_feelings');p.body=readChips('p_body');p.shadow=readChips('p_shadow');p.sunSentences=val('p_sun').split('\n').map(s=>s.trim()).filter(Boolean);save();toast('Profil gespeichert.')},
+ savePlan:()=>{const pl=S.plan;pl.warn=val('n_warn');pl.helps=val('n_helps');pl.people=val('n_people');pl.reasons=val('n_reasons');pl.pros=val('n_pros');save();toast('Notfallplan gespeichert.')},
+ mkSummary:()=>copyBox('sumBox',summary(),'Zusammenfassung kopieren'),
+ mkBackup:()=>{S.lastBackup=Date.now();save();copyBox('bkBox',JSON.stringify(S),'Backup kopieren')},
+ saveFile:()=>{S.lastBackup=Date.now();shareFile('kompass-backup-'+dkey()+'.json',JSON.stringify(S))},
+ toBackup:()=>{jumpTo='backup';go('ich')},
+ say:k=>{let t=[];if(k==='imp')t=[impulse()];else if(k==='edu'){const m=MODS.find(x=>x.id===cur.mod);if(m)t=[m.t,...m.edu]}else if(k==='step'){const s=EX[exS.id].s[exS.i];t=[s.h,s.p]}else if(k==='end')t=[EX[exS.id].end||''];speak(t)},
+ ttsPause:()=>{if(!TTS.ok)return;const b=$('#plP');if(!TTS.hold){TTS.hold=true;clearTimeout(exS.gT);try{speechSynthesis.pause()}catch(e){}b.textContent='Weiter'}else{TTS.hold=false;b.textContent='Pause';try{speechSynthesis.resume()}catch(e){}if(TTS.pend){const f=TTS.pend;TTS.pend=null;f()}else if(exS.guided&&!speechSynthesis.speaking&&document.querySelector('.guide')){exS.gT=setTimeout(()=>{grab();exS.i++;render()},3000)}}},
+ ttsStop:()=>{const g=exS.guided;stopSpeak();if(g){exS.guided=false;brVoice=false;if(route()==='uebung')render()}},
+ mkConvo:()=>{const inc=readChips('g_inc');copyBox('gBox',convoText(inc,val('g_topic')),'Text kopieren')},
+ saveConvo:()=>{const t=val('g_take');if(!t){toast('Schreib kurz auf, was du mitnimmst.');return}S.journal.push({id:uid(),ts:Date.now(),kind:'gespraech',title:'Gespräch mit Claude',fields:[['Thema',val('g_topic')],['Was ich mitnehme',t],['Belastung danach',num('g_after')+'/10']],meta:{}});save();toast('Im Verlauf gespeichert.');go('heute')},
+ copy:(a)=>{const t=document.getElementById(a);navigator.clipboard.writeText(t.value).then(()=>toast('Kopiert.')).catch(()=>{t.focus();t.select();toast('Bitte manuell kopieren (Text ist markiert).')})},
+ doImport:async()=>{let txt=val('imText');const f=$('#imFile').files[0];if(!txt&&f)txt=await f.text();if(!txt){toast('Bitte Datei wählen oder Text einfügen.');return}try{const d=JSON.parse(txt);if(!d||typeof d!=='object'||!('profile' in d))throw 0;S=merge(d);save();toast('Backup eingespielt.');if(S.onb)location.hash='heute';render()}catch(e){toast('Das sieht nicht nach einem Kompass-Backup aus.')}},
+ askDel:()=>{$('#delBox').innerHTML=`<p><b>Wirklich alles löschen?</b> Das kann nicht rückgängig gemacht werden. Mach vorher ein Backup.</p><div class="row"><button class="btn warn" data-act="doDel">Ja, alles löschen</button><button class="btn ghost" data-act="go" data-arg="ich">Abbrechen</button></div>`},
+ doDel:()=>{S=blank();try{localStorage.removeItem(KEY)}catch(e){}ob=0;obA={};location.hash='';render()}
+};
+function grab(){const e=EX[exS.id],s=e.s&&e.s[exS.i];if(!s||!s.k)return;if(s.type==='chips')exS.d[s.k]=readChips('exf');else if(s.type==='chips1'){exS.d[s.k]=val('exf_own')||readChips('exf')[0]||''}else exS.d[s.k]=val('exf')}
+
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.chip');
+ if(c){const n=c.dataset.chip;
+  if(c.dataset.single){document.querySelectorAll(`.chip[data-chip="${n}"]`).forEach(b=>b.setAttribute('aria-pressed',b===c));}
+  else c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');
+  if(n==='shadow'){S.profile.shadow=readChips('shadow');save()}
+  if(n==='country2'){S.country={Deutschland:'DE',Australien:'AU',Beide:'beide'}[c.dataset.v];save();render()}
+  if(n==='brv'){brVoice=c.getAttribute('aria-pressed')==='true'}
+  if(n==='brp'){breathStop();brPat=Object.keys(BREATH).find(k=>BREATH[k].l===c.dataset.v)||'ruhig';render()}
+  if(n==='exf'&&EX[exS.id]&&EX[exS.id].s[exS.i].k==='vals'){const sel=readChips('exf');if(sel.length>3){c.setAttribute('aria-pressed','false');toast('Höchstens drei Werte.')}}
+  return}
+ const a=e.target.closest('[data-act]');if(!a)return;const f=ACT[a.dataset.act];if(f){e.preventDefault();f(a.dataset.arg,a)}
+});
+let svT;
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.out){const o=document.getElementById(t.dataset.out);if(o)o.textContent=t.value}
+ if(t.dataset.mk&&cur.mod){const st=S.mods[cur.mod];const k=t.dataset.mk;if(k==='task')st.task=t.checked;else if(k==='take')st.take=t.value;else st.a[k]=t.value;clearTimeout(svT);svT=setTimeout(save,400)}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.mk==='task'&&cur.mod){S.mods[cur.mod].task=t.checked;save()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sos').classList.contains('on'))ACT.sosClose()});
+
+load();save();render();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('service-worker.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
